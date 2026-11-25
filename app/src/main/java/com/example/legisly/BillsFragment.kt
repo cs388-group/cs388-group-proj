@@ -11,6 +11,7 @@ import com.example.legisly.data.UserPreferences
 import com.example.legisly.databinding.FragmentBillsBinding
 import com.example.legisly.models.Bill
 import com.example.legisly.network.ApiClient
+import com.example.legisly.repository.LocationRepository
 import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.launch
 
@@ -222,6 +223,24 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
         }
     }
 
+    private fun testDistrictLookup(){
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val repository = LocationRepository()
+
+                val district = repository.getLocationDistricts(
+                    "125 East 71st Street, Manhattan, New York 10021"
+                )
+
+                Log.d("DISTRICT_TEST", "State: ${district.state}")
+                Log.d("DISTRICT_TEST", "Senate: ${district.senateDistrict}")
+                Log.d("DISTRICT_TEST", "Assembly: ${district.assemblyDistrict}")
+                Log.d("DISTRICT_TEST", "Address: ${district.matchedAddress}")
+            } catch (e: Exception) {
+                Log.e("DISTRICT_TEST", "District lookup failed", e)
+            }
+        }
+    }
     private fun showError(message: String) {
         binding.statusText.text = message
         binding.statusText.visibility = View.VISIBLE

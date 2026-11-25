@@ -3,6 +3,8 @@ package com.example.legisly.network
 import android.util.Log
 import com.example.legisly.network.congress.CongressApiService
 import com.example.legisly.network.legiscan.LegiScanApiService
+import com.example.legisly.network.ny.NySenateApiService
+import com.example.legisly.network.ny.CensusApiService
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -17,7 +19,7 @@ object ApiClient {
                     .header("Accept", "application/json, text/plain, */*")
                     .build()
 
-                Log.d("LEGISCAN_DEBUG", "Request URL: ${request.url}")
+                Log.d("LEGISCAN_DEBUG", "Request URL: ${request.url.encodedPath}")
                 val response = chain.proceed(request)
                 Log.d("LEGISCAN_DEBUG", "Response Code: ${response.code} Content-Type: ${response.header("Content-Type")}")
                 response
@@ -42,4 +44,14 @@ object ApiClient {
         createRetrofit(
             "https://api.legiscan.com/"
         ).create(LegiScanApiService::class.java)
+
+    val nySenateApi: NySenateApiService =
+        createRetrofit(
+            "https://legislation.nysenate.gov/api/3/"
+        ).create(NySenateApiService::class.java)
+
+    val censusApi: CensusApiService =
+        createRetrofit(
+            "https://geocoding.geo.census.gov/geocoder/"
+        ).create(CensusApiService::class.java)
 }
