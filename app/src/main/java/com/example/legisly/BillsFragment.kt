@@ -40,7 +40,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             adapter = billAdapter
         }
 
-        loadNewJerseyBills()
+        testDistrictLookup()
     }
 
     private fun loadNewJerseyBills() {
@@ -233,10 +233,26 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                     "125 East 71st Street, Manhattan, New York 10021"
                 )
 
-                Log.d("DISTRICT_TEST", "State: ${district.state}")
                 Log.d("DISTRICT_TEST", "Senate: ${district.senateDistrict}")
                 Log.d("DISTRICT_TEST", "Assembly: ${district.assemblyDistrict}")
-                Log.d("DISTRICT_TEST", "Address: ${district.matchedAddress}")
+
+                //Log each representative
+                val representatives = repository.getRepresentatives(
+                    district = district,
+                    apiKey = BuildConfig.NY_API_KEY
+                )
+
+                // Log each representative
+                val districtBills = repository.getDistrictSponsoredBills(
+                    representatives,
+                    BuildConfig.NY_API_KEY
+                )
+
+                Log.d(
+                    "NY_BILLS_DEBUG",
+                    "Total district sponsored bills: ${districtBills.size}"
+                )
+
             } catch (e: Exception) {
                 Log.e("DISTRICT_TEST", "District lookup failed", e)
             }

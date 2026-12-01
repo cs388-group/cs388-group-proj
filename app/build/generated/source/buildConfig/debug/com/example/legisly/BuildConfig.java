@@ -12,5 +12,5 @@ public final class BuildConfig {
   // Field from default config.
   public static final String LEGISCAN_API_KEY = "0b942ddec2236bdc7c382cae239f42de";
   // Field from default config.
-  public static final String NY_API_KEY = "";
+  public static final String NY_API_KEY = "jlAE0PN3eZm8JamEUdBSrslfK68bXn2z";
 }

@@ -3,6 +3,8 @@ package com.example.legisly.repository
 
 import com.example.legisly.models.District
 import com.example.legisly.network.ApiClient
+import com.example.legisly.models.Representative
+import com.example.legisly.models.Bill
 import com.google.gson.JsonObject
 import android.util.Log
 
@@ -63,7 +65,7 @@ class LocationRepository {
             getDistrictNumber(geographies, it)
         }
 
-        android.util.Log.d(
+        Log.d(
             "CENSUS_DEBUG",
             "Geography keys: ${geographies.keySet()}"
         )
@@ -79,6 +81,115 @@ class LocationRepository {
             assemblyDistrict = assemblyDistrict,
             matchedAddress = matchedAddress
         )
+    }
+
+    private fun findMemberId(
+        response: JsonObject,
+        districtCode: String?
+    ): Int? {
+        if (districtCode.isNullOrBlank()) return null
+
+        val items = response
+            .getAsJsonObject("result")
+            ?.getAsJsonArray("items")
+            ?: return null
+
+        return items.firstOrNull { item ->
+            item.isJsonObject &&
+                    item.asJsonObject.get("districtCode")?.asString == districtCode
+        }?.asJsonObject?.get("memberId")?.asInt
+    }
+
+    private suspend fun getRepresentativeDetails(
+        apiKey: String,
+        sessionYear: Int,
+        memberId: Int,
+        chamber: String
+    ): Representative {
+
+        val response = ApiClient.nySenateApi.getMemberDetails(
+            sessionYear = sessionYear,
+            memberId = memberId,
+            apiKey = apiKey
+        )
+
+        val member = response.getAsJsonObject("result")
+            ?: throw Exception("Member details were missing.")
+
+        val person = member.getAsJsonObject("person")
+
+        return Representative(
+            memberId = member.get("memberId").asInt,
+            fullName = member.get("fullName").asString,
+            shortName = member.get("shortName").asString,
+            chamber = chamber,
+            districtCode = member.get("districtCode").asString,
+            email = person?.get("email")?.takeUnless { it.isJsonNull }?.asString,
+            imageName = member.get("imgName")
+                ?.takeUnless { it.isJsonNull }
+                ?.asString
+        )
+    }
+
+    suspend fun getRepresentatives(
+        district: District,
+        apiKey: String
+    ): List<Representative> {
+
+        val sessionYear = 2025
+
+        val senateResponse = ApiClient.nySenateApi.getSenateMembers(
+            sessionYear = sessionYear,
+            apiKey = apiKey
+        )
+
+        val assemblyResponse = ApiClient.nySenateApi.getAssemblyMembers(
+            sessionYear = sessionYear,
+            apiKey = apiKey
+        )
+
+        val representatives = mutableListOf<Representative>()
+
+        // Find the Senate representative
+        val senateMemberId = findMemberId(
+            senateResponse,
+            district.senateDistrict
+        )
+
+        if (senateMemberId != null) {
+            representatives.add(
+                getRepresentativeDetails(
+                    apiKey,
+                    sessionYear,
+                    senateMemberId,
+                    "Senate"
+                )
+            )
+        }
+
+        // Find the Assembly representative
+        val assemblyMemberId = findMemberId(
+            assemblyResponse,
+            district.assemblyDistrict
+        )
+
+        if (assemblyMemberId != null) {
+            representatives.add(
+                getRepresentativeDetails(
+                    apiKey,
+                    sessionYear,
+                    assemblyMemberId,
+                    "Assembly"
+                )
+            )
+        }
+
+        Log.d(
+            "NY_MEMBER_DEBUG",
+            "Retrieved ${representatives.size} representatives"
+        )
+
+        return representatives
     }
 
     private fun getDistrictNumber(
@@ -98,5 +209,106 @@ class LocationRepository {
             ?: district.get("NAME")
                 ?.asString
                 ?.let { Regex("""\d+""").find(it)?.value }
+    }
+
+    fun parseNySponsoredBills(response: JsonObject): List<Bill> {
+        val items = response
+            .getAsJsonObject("result")
+            ?.getAsJsonArray("items")
+            ?: return emptyList()
+
+        return items.mapNotNull { item ->
+            if (!item.isJsonObject) return@mapNotNull null
+
+            val bill = item.asJsonObject
+                .getAsJsonObject("result")
+                ?: return@mapNotNull null
+
+            val status = bill.getAsJsonObject("status")
+
+            val billNumber = bill.get("printNo")
+                ?.takeUnless { it.isJsonNull }
+                ?.asString
+                ?: "Unknown bill"
+
+            val basePrintNo = bill.get("basePrintNoStr")
+                ?.takeUnless { it.isJsonNull }
+                ?.asString
+                ?: billNumber
+
+            Bill(
+                billId = basePrintNo.hashCode(),
+                number = billNumber,
+                title = bill.get("title")
+                    ?.takeUnless { it.isJsonNull }
+                    ?.asString
+                    ?: "Title unavailable",
+                description = bill.get("summary")
+                    ?.takeUnless { it.isJsonNull }
+                    ?.asString
+                    ?: "",
+                lastAction = status?.get("statusDesc")
+                    ?.takeUnless { it.isJsonNull }
+                    ?.asString
+                    ?: "Status unavailable",
+                lastActionDate = status?.get("actionDate")
+                    ?.takeUnless { it.isJsonNull }
+                    ?.asString
+                    ?: ""
+            )
+        }
+    }
+
+    suspend fun getDistrictSponsoredBills(
+        representatives: List<Representative>,
+        apiKey: String
+    ): List<Bill> {
+        val allBills = mutableListOf<Bill>()
+
+        for (representative in representatives) {
+            val response = ApiClient.nySenateApi.getBillsBySponsorInSession(
+                sessionYear = 2025,
+                apiKey = apiKey,
+                term = "sponsor.member.shortName:${representative.shortName}"
+            )
+
+            val bills = parseNySponsoredBills(response)
+            allBills.addAll(bills)
+
+            Log.d(
+                "NY_BILLS_DEBUG",
+                "${representative.fullName}: added ${bills.size} bills"
+            )
+        }
+
+        return allBills.distinctBy { it.number }
+    }
+    suspend fun testSponsoredBills(
+        representative: Representative,
+        apiKey: String
+    ) {
+        val response = ApiClient.nySenateApi.getBillsBySponsorInSession(
+            sessionYear = 2025,
+            apiKey = apiKey,
+            term = "sponsor.member.shortName:${representative.shortName}"
+        )
+
+        val result = response.getAsJsonObject("result")
+        val items = result?.getAsJsonArray("items")
+        val total = response.get("total")?.asInt ?: 0
+        val bills = parseNySponsoredBills(response)
+
+        Log.d(
+            "NY_BILLS_DEBUG",
+            "${representative.fullName}: ${items?.size() ?: 0} retrieved, $total total available"
+        )
+
+
+        bills.take(3).forEach { bill ->
+            Log.d(
+                "NY_BILLS_DEBUG",
+                "${bill.number} | ${bill.title} | ${bill.lastAction}"
+            )
+        }
     }
 }
