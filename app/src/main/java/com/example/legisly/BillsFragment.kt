@@ -13,6 +13,7 @@ import com.example.legisly.models.Bill
 import com.example.legisly.network.ApiClient
 import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.launch
+import androidx.navigation.fragment.findNavController
 
 class BillsFragment : Fragment(R.layout.fragment_bills) {
 
@@ -31,7 +32,22 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
         _binding = FragmentBillsBinding.bind(view)
         userPreferences = UserPreferences(requireContext())
 
-        billAdapter = BillAdapter()
+        billAdapter = BillAdapter { bill ->
+
+            val bundle = Bundle().apply {
+                putInt("billId", bill.billId)
+                putString("billNumber", bill.number)
+                putString("billTitle", bill.title)
+                putString("description", bill.description)
+                putString("lastAction", bill.lastAction)
+                putString("lastActionDate", bill.lastActionDate)
+            }
+
+            findNavController().navigate(
+                R.id.action_bills_to_bill_details,
+                bundle
+            )
+        }
 
         binding.billsRecyclerView.apply {
             layoutManager = LinearLayoutManager(requireContext())
