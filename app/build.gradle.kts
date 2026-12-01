@@ -1,5 +1,8 @@
 import java.util.Properties
-
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
 val localProperties = Properties()
 val localPropertiesFile = rootProject.file("local.properties")
 
@@ -7,10 +10,7 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { localProperties.load(it) }
 }
 
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
+
 
 android {
     namespace = "com.example.legisly"
@@ -62,4 +62,6 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }
