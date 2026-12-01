@@ -8,8 +8,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import com.example.legisly.databinding.ActivityMainBinding
+import com.example.legisly.data.UserPreferences
 import com.example.legisly.network.ApiClient
+import com.example.legisly.notify.NotificationHelper
+import com.example.legisly.worker.LocationCheckWorker
 import kotlinx.coroutines.launch
+import androidx.navigation.NavOptions
 import androidx.navigation.ui.setupWithNavController
 
 /**
@@ -70,6 +74,35 @@ class MainActivity : AppCompatActivity() {
 
         binding.bottomNavigation.setupWithNavController(navController)
 
+        NotificationHelper.ensureChannel(this)
+
+        skipOnboardingIfPreferencesExist()
+        LocationCheckWorker.schedule(this)
+        LocationCheckWorker.runNow(this)
+    }
+
+    /**
+     * Returning users who completed onboarding land directly on Home
+     * instead of being asked for their location and interests again.
+     */
+    private fun skipOnboardingIfPreferencesExist() {
+        if (navController.currentDestination?.id != R.id.welcomeFragment) {
+            return
+        }
+
+        val preferences = UserPreferences(this)
+        val hasZipCode = preferences.getZipCode().isNotBlank()
+        val hasInterests = preferences.getInterests().isNotEmpty()
+
+        if (!hasZipCode || !hasInterests) {
+            return
+        }
+
+        val navOptions = NavOptions.Builder()
+            .setPopUpTo(R.id.welcomeFragment, true)
+            .build()
+
+        navController.navigate(R.id.homeFragment, null, navOptions)
     }
 
     override fun onSupportNavigateUp(): Boolean {

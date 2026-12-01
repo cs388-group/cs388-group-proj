@@ -19,4 +19,18 @@ interface LegiScanApiService {
         @Query("op") op: String = "getMasterList",
         @Query("id") sessionId: Int
     ): JsonObject
+
+    @GET("./")
+    suspend fun getSessionPeople(
+        @Query("key") apiKey: String,
+        @Query("op") op: String = "getSessionPeople",
+        @Query("id") sessionId: Int
+    ): JsonObject
+
+    @GET("./")
+    suspend fun getSponsoredList(
+        @Query("key") apiKey: String,
+        @Query("op") op: String = "getSponsoredList",
+        @Query("id") peopleId: Int
+    ): JsonObject
 }

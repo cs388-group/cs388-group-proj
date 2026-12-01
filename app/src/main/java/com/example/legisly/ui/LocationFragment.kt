@@ -4,6 +4,7 @@ package com.example.legisly.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.location.Geocoder
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,6 +18,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.legisly.R
 import com.example.legisly.data.UserPreferences
 import com.example.legisly.databinding.FragmentLocationBinding
+import com.example.legisly.worker.LocationCheckWorker
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.location.LocationRequest
@@ -48,6 +50,15 @@ class LocationFragment : Fragment() {
                 getCurrentLocation()
             } else {
                 showToast("Location permission denied. Enter your ZIP code manually.")
+            }
+        }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (!granted) {
+                showToast("Without notification permission, district alerts cannot be shown.")
             }
         }
 
@@ -219,6 +230,9 @@ class LocationFragment : Fragment() {
 
         userPreferences.saveRegionName(region)
 
+        requestNotificationPermissionIfNeeded()
+        LocationCheckWorker.runNow(requireContext())
+
         if (isEditMode) {
             // User changed location from Home or Bills.
             // Return to the screen they came from.
@@ -229,6 +243,28 @@ class LocationFragment : Fragment() {
             // Continue to interests.
             findNavController().navigate(
                 R.id.action_location_to_interests
+            )
+        }
+    }
+
+    /**
+     * Android 13 and above require a runtime request before local
+     * notifications can be shown. Asked when the user saves a
+     * location, because that is when alerts become meaningful.
+     */
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return
+        }
+
+        val granted = ContextCompat.checkSelfPermission(
+            requireContext(),
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!granted) {
+            notificationPermissionLauncher.launch(
+                Manifest.permission.POST_NOTIFICATIONS
             )
         }
     }

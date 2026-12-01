@@ -11,6 +11,7 @@ import com.example.legisly.data.UserPreferences
 import com.example.legisly.databinding.FragmentBillsBinding
 import com.example.legisly.models.Bill
 import com.example.legisly.network.ApiClient
+import com.example.legisly.util.TopicFilter
 import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.launch
 
@@ -176,28 +177,10 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
 
                 // STEP 5: Filter bills based on selected interests
                 val selectedInterests = userPreferences.getInterests()
-                val topicKeywords = mapOf(
-                    "healthcare" to listOf("health", "medicaid", "medicare", "hospital", "doctor", "medical", "insurance", "care", "patient"),
-                    "education" to listOf("school", "education", "student", "college", "university", "teacher", "academic", "tuition"),
-                    "housing" to listOf("house", "housing", "rent", "tenant", "mortgage", "property", "residential", "zoning"),
-                    "taxes" to listOf("tax", "revenue", "fee", "fiscal", "assessment", "income", "sales"),
-                    "transportation" to listOf("transit", "road", "highway", "traffic", "vehicle", "driver", "transportation", "rail", "bus", "bridge"),
-                    "environment" to listOf("environment", "climate", "energy", "water", "clean", "pollution", "solar", "conservation", "waste"),
-                    "public_safety" to listOf("police", "fire", "safety", "crime", "court", "justice", "emergency", "security", "firearm"),
-                    "economy" to listOf("job", "business", "economy", "economic", "employment", "wage", "commerce", "labor", "workforce")
-                )
 
-                val activeKeywords = selectedInterests.flatMap { topicKeywords[it] ?: emptyList() }
-
-                val displayBills = if (activeKeywords.isNotEmpty()) {
-                    val matching = allBills.filter { bill ->
-                        val text = "${bill.title} ${bill.description}".lowercase()
-                        activeKeywords.any { keyword -> text.contains(keyword) }
-                    }
-                    if (matching.isNotEmpty()) matching else allBills
-                } else {
-                    allBills
-                }.sortedBy { it.number }
+                val displayBills = TopicFilter
+                    .filterByInterests(allBills, selectedInterests)
+                    .sortedBy { it.number }
 
                 Log.d("LEGISCAN_DEBUG", "Total bills: ${allBills.size}, Displayed bills: ${displayBills.size}")
 
