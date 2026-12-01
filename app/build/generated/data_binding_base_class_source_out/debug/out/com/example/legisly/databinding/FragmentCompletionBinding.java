@@ -26,11 +26,16 @@ public final class FragmentCompletionBinding implements ViewBinding {
   @NonNull
   public final TextView summaryText;
 
+  @NonNull
+  public final MaterialButton viewBillsButton;
+
   private FragmentCompletionBinding(@NonNull LinearLayout rootView,
-      @NonNull MaterialButton backToStartButton, @NonNull TextView summaryText) {
+      @NonNull MaterialButton backToStartButton, @NonNull TextView summaryText,
+      @NonNull MaterialButton viewBillsButton) {
     this.rootView = rootView;
     this.backToStartButton = backToStartButton;
     this.summaryText = summaryText;
+    this.viewBillsButton = viewBillsButton;
   }
 
   @Override
@@ -72,7 +77,14 @@ public final class FragmentCompletionBinding implements ViewBinding {
         break missingId;
       }
 
-      return new FragmentCompletionBinding((LinearLayout) rootView, backToStartButton, summaryText);
+      id = R.id.viewBillsButton;
+      MaterialButton viewBillsButton = ViewBindings.findChildViewById(rootView, id);
+      if (viewBillsButton == null) {
+        break missingId;
+      }
+
+      return new FragmentCompletionBinding((LinearLayout) rootView, backToStartButton, summaryText,
+          viewBillsButton);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

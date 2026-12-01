@@ -32,6 +32,15 @@ public final class FragmentLocationBinding implements ViewBinding {
   public final MaterialButton currentLocationButton;
 
   @NonNull
+  public final TextView locationSubtitle;
+
+  @NonNull
+  public final TextView locationTitle;
+
+  @NonNull
+  public final TextView stepLabel;
+
+  @NonNull
   public final TextInputEditText zipCodeInput;
 
   @NonNull
@@ -39,11 +48,16 @@ public final class FragmentLocationBinding implements ViewBinding {
 
   private FragmentLocationBinding(@NonNull ScrollView rootView, @NonNull TextView backButton,
       @NonNull MaterialButton continueButton, @NonNull MaterialButton currentLocationButton,
-      @NonNull TextInputEditText zipCodeInput, @NonNull TextInputLayout zipCodeInputLayout) {
+      @NonNull TextView locationSubtitle, @NonNull TextView locationTitle,
+      @NonNull TextView stepLabel, @NonNull TextInputEditText zipCodeInput,
+      @NonNull TextInputLayout zipCodeInputLayout) {
     this.rootView = rootView;
     this.backButton = backButton;
     this.continueButton = continueButton;
     this.currentLocationButton = currentLocationButton;
+    this.locationSubtitle = locationSubtitle;
+    this.locationTitle = locationTitle;
+    this.stepLabel = stepLabel;
     this.zipCodeInput = zipCodeInput;
     this.zipCodeInputLayout = zipCodeInputLayout;
   }
@@ -93,6 +107,24 @@ public final class FragmentLocationBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.locationSubtitle;
+      TextView locationSubtitle = ViewBindings.findChildViewById(rootView, id);
+      if (locationSubtitle == null) {
+        break missingId;
+      }
+
+      id = R.id.locationTitle;
+      TextView locationTitle = ViewBindings.findChildViewById(rootView, id);
+      if (locationTitle == null) {
+        break missingId;
+      }
+
+      id = R.id.stepLabel;
+      TextView stepLabel = ViewBindings.findChildViewById(rootView, id);
+      if (stepLabel == null) {
+        break missingId;
+      }
+
       id = R.id.zipCodeInput;
       TextInputEditText zipCodeInput = ViewBindings.findChildViewById(rootView, id);
       if (zipCodeInput == null) {
@@ -106,7 +138,8 @@ public final class FragmentLocationBinding implements ViewBinding {
       }
 
       return new FragmentLocationBinding((ScrollView) rootView, backButton, continueButton,
-          currentLocationButton, zipCodeInput, zipCodeInputLayout);
+          currentLocationButton, locationSubtitle, locationTitle, stepLabel, zipCodeInput,
+          zipCodeInputLayout);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

@@ -11,6 +11,7 @@ class LocationRepository {
     suspend fun getLocationDistricts(
         address: String
     ): District {
+        Log.d("CENSUS_DEBUG", "getLocationDistricts() was called")
 
         require(address.isNotBlank()) {
             "Please enter a street address."

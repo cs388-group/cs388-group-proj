@@ -11,4 +11,6 @@ public final class BuildConfig {
   public static final String VERSION_NAME = "1.0";
   // Field from default config.
   public static final String LEGISCAN_API_KEY = "0b942ddec2236bdc7c382cae239f42de";
+  // Field from default config.
+  public static final String NY_API_KEY = "";
 }

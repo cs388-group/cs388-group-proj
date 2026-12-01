@@ -28,6 +28,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
+        Log.e("FRAGMENT_DEBUG", "BillsFragment onViewCreated called")
 
         _binding = FragmentBillsBinding.bind(view)
         userPreferences = UserPreferences(requireContext())
