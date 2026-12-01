@@ -5,10 +5,45 @@ import com.example.legisly.models.District
 import com.example.legisly.network.ApiClient
 import com.example.legisly.models.Representative
 import com.example.legisly.models.Bill
+import com.example.legisly.models.ZipLocation
 import com.google.gson.JsonObject
 import android.util.Log
 
 class LocationRepository {
+
+    suspend fun getZipLocation(zipCode: String): ZipLocation {
+
+        require(zipCode.matches(Regex("^\\d{5}$"))) {
+            "Please enter a valid 5-digit ZIP code."
+        }
+
+        val response = ApiClient.zipCodeApi.getZipCodeInfo(zipCode)
+
+        val places = response.getAsJsonArray("places")
+            ?: throw Exception("No location information found.")
+
+        if (places.size() == 0) {
+            throw Exception("No location found for this ZIP code.")
+        }
+
+        val place = places[0].asJsonObject
+
+        val location = ZipLocation(
+            zipCode = zipCode,
+            placeName = place.get("place name").asString,
+            state = place.get("state").asString,
+            stateAbbreviation = place.get("state abbreviation").asString,
+            latitude = place.get("latitude").asString.toDouble(),
+            longitude = place.get("longitude").asString.toDouble()
+        )
+
+        Log.d(
+            "ZIP_DEBUG",
+            "ZIP: ${location.zipCode}, State: ${location.stateAbbreviation}"
+        )
+
+        return location
+    }
 
     suspend fun getLocationDistricts(
         address: String
@@ -211,6 +246,44 @@ class LocationRepository {
                 ?.let { Regex("""\d+""").find(it)?.value }
     }
 
+    fun parseNyStatewideBills(response: JsonObject): List<Bill> {
+        val items = response
+            .getAsJsonObject("result")
+            ?.getAsJsonArray("items")
+            ?: return emptyList()
+
+        return items.mapNotNull { element ->
+            if (!element.isJsonObject) {
+                return@mapNotNull null
+            }
+
+            val bill = element.asJsonObject
+            val status = bill.getAsJsonObject("status")
+
+            Bill(
+                billId = bill.get("basePrintNoStr")
+                    ?.asString
+                    ?.hashCode() ?: 0,
+
+                number = bill.get("printNo")
+                    ?.asString.orEmpty(),
+
+                title = bill.get("title")
+                    ?.asString.orEmpty(),
+
+                description = bill.get("summary")
+                    ?.asString.orEmpty(),
+
+                lastAction = status
+                    ?.get("statusDesc")
+                    ?.asString.orEmpty(),
+
+                lastActionDate = status
+                    ?.get("actionDate")
+                    ?.asString.orEmpty()
+            )
+        }
+    }
     fun parseNySponsoredBills(response: JsonObject): List<Bill> {
         val items = response
             .getAsJsonObject("result")
@@ -283,6 +356,52 @@ class LocationRepository {
 
         return allBills.distinctBy { it.number }
     }
+
+    suspend fun getStatewideBills(apiKey: String, limit: Int = 10): List<Bill> {
+        val response = ApiClient.nySenateApi.getStatewideBills(
+            sessionYear = 2025,
+            apiKey = apiKey,
+            limit = limit
+        )
+        return parseNyStatewideBills(response)
+    }
+
+    suspend fun testStatewideBills(apiKey: String) {
+        val response = ApiClient.nySenateApi.getStatewideBills(
+            sessionYear = 2025,
+            apiKey = apiKey,
+            limit = 5
+        )
+
+        val items = response
+            .getAsJsonObject("result")
+            ?.getAsJsonArray("items")
+
+        Log.d(
+            "NY_STATEWIDE_DEBUG",
+            "Total available: ${response.get("total")?.asInt}"
+        )
+
+        Log.d(
+            "NY_STATEWIDE_DEBUG",
+            "Retrieved: ${items?.size() ?: 0}"
+        )
+
+        if (items != null && items.size() > 0) {
+            val firstBill = items[0].asJsonObject
+
+            Log.d(
+                "NY_STATEWIDE_DEBUG",
+                "First bill keys: ${firstBill.keySet()}"
+            )
+
+            Log.d(
+                "NY_STATEWIDE_DEBUG",
+                "First bill: ${firstBill}"
+            )
+        }
+    }
+
     suspend fun testSponsoredBills(
         representative: Representative,
         apiKey: String

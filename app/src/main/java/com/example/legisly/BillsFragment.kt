@@ -40,7 +40,46 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             adapter = billAdapter
         }
 
-        testDistrictLookup()
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val savedZip = userPreferences.getZipCode()
+                val location = LocationRepository().getZipLocation(savedZip)
+
+                Log.d(
+                    "ZIP_DEBUG",
+                    "Saved ZIP: $savedZip, Detected state: ${location.stateAbbreviation}"
+                )
+
+                // Load bills based on the detected state
+                when (location.stateAbbreviation) {
+                    "NY" -> {
+                        Log.d("STATE_DEBUG", "Loading New York bills")
+                        binding.sessionTitle.text = "New York"
+                        loadNyStatewideBills()
+                    }
+
+                    "NJ" -> {
+                        Log.d("STATE_DEBUG", "Loading New Jersey bills")
+                        binding.sessionTitle.text = "New Jersey"
+                        loadNewJerseyBills()
+                    }
+
+                    else -> {
+                        showError(
+                            "Currently, only NY and NJ are supported. " +
+                                    "Detected: ${location.state}"
+                        )
+                    }
+                }
+
+            } catch (e: Exception) {
+                Log.e("ZIP_DEBUG", "ZIP lookup failed", e)
+            }
+        }
+        //loadNewJerseyBills()
+        //testDistrictLookup()
+        //loadNyStatewideBills()
+
     }
 
     private fun loadNewJerseyBills() {
@@ -224,6 +263,37 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
         }
     }
 
+    private fun loadNyStatewideBills() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                binding.statusText.text = "Loading NY statewide bills..."
+
+                val bills = LocationRepository().getStatewideBills(
+                    apiKey = BuildConfig.NY_API_KEY,
+                    limit = 20
+                )
+
+                billAdapter.updateBills(bills)
+
+                binding.statusText.text =
+                    "Showing ${bills.size} NY statewide bills"
+
+                Log.d(
+                    "NY_STATEWIDE_DEBUG",
+                    "Displayed ${bills.size} statewide bills"
+                )
+
+            } catch (e: Exception) {
+                Log.e(
+                    "NY_STATEWIDE_DEBUG",
+                    "Failed to load statewide bills",
+                    e
+                )
+                showError("Unable to load NY statewide bills.")
+            }
+        }
+    }
+
     private fun testDistrictLookup(){
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -253,11 +323,42 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                     "Total district sponsored bills: ${districtBills.size}"
                 )
 
+                requireActivity().runOnUiThread {
+                    billAdapter.updateBills(districtBills)
+                }
+
+
             } catch (e: Exception) {
                 Log.e("DISTRICT_TEST", "District lookup failed", e)
             }
         }
     }
+
+    private fun testStatewideBills() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val bills = LocationRepository().getStatewideBills(
+                    apiKey = BuildConfig.NY_API_KEY,
+                    limit = 5
+                )
+
+                Log.d(
+                    "NY_STATEWIDE_DEBUG",
+                    "Parsed bills: ${bills.size}"
+                )
+
+                bills.forEach { bill ->
+                    Log.d(
+                        "NY_STATEWIDE_DEBUG",
+                        "${bill.number} | ${bill.title} | ${bill.lastAction}"
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e("NY_STATEWIDE_DEBUG", "Statewide bills test failed", e)
+            }
+        }
+    }
+
     private fun showError(message: String) {
         binding.statusText.text = message
         binding.statusText.visibility = View.VISIBLE

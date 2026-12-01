@@ -54,4 +54,9 @@ object ApiClient {
         createRetrofit(
             "https://geocoding.geo.census.gov/geocoder/"
         ).create(CensusApiService::class.java)
+
+    val zipCodeApi: ZipCodeApiService =
+        createRetrofit(
+            "https://api.zippopotam.us/"
+        ).create(ZipCodeApiService::class.java)
 }

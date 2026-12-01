@@ -6,6 +6,14 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface NySenateApiService {
+    @GET("bills/{sessionYear}")
+    suspend fun getStatewideBills(
+        @Path("sessionYear") sessionYear: Int,
+        @Query("key") apiKey: String,
+        @Query("limit") limit: Int = 1000,
+        @Query("offset") offset: Int = 1,
+        @Query("sort") sort: String = "publishedDateTime:DESC"
+    ): JsonObject
     @GET("members/{sessionYear}/senate")
     suspend fun getSenateMembers(
         @Path("sessionYear") sessionYear: Int,
