@@ -1,0 +1,16 @@
+# Build output
+build/
+app/build/
+
+# Gradle
+.gradle/
+
+# Android Studio / IntelliJ
+.idea/
+
+# Local configuration and secrets
+local.properties
+apikey.properties
+
+# OS files
+.DS_Store
