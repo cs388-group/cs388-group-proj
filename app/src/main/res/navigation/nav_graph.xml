@@ -104,6 +104,49 @@
 
         </action>
 
+        <!-- Navigate to Bill Details -->
+        <action
+            android:id="@+id/action_bills_to_bill_details"
+            app:destination="@id/billDetailsFragment" />
+
+    </fragment>
+
+    <!-- BILL DETAILS -->
+    <fragment
+        android:id="@+id/billDetailsFragment"
+        android:name="com.example.legisly.ui.BillDetailsFragment"
+        android:label="Bill Details">
+
+        <argument
+            android:name="billId"
+            app:argType="integer"
+            android:defaultValue="-1" />
+
+        <argument
+            android:name="billNumber"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="billTitle"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="description"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="lastAction"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="lastActionDate"
+            app:argType="string"
+            android:defaultValue="" />
+
     </fragment>
 
 </navigation>

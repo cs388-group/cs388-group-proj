@@ -1,3 +1,4 @@
+
 package com.example.legisly.network.legiscan
 
 import com.google.gson.JsonObject
@@ -18,5 +19,12 @@ interface LegiScanApiService {
         @Query("key") apiKey: String,
         @Query("op") op: String = "getMasterList",
         @Query("id") sessionId: Int
+    ): JsonObject
+
+    @GET("./")
+    suspend fun getBill(
+        @Query("key") apiKey: String,
+        @Query("op") op: String = "getBill",
+        @Query("id") billId: Int
     ): JsonObject
 }

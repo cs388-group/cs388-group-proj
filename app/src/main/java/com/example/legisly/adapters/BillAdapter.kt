@@ -1,3 +1,4 @@
+
 package com.example.legisly.adapters
 
 import android.view.LayoutInflater
@@ -7,7 +8,8 @@ import com.example.legisly.databinding.ItemBillBinding
 import com.example.legisly.models.Bill
 
 class BillAdapter(
-    private var bills: List<Bill> = emptyList()
+    private var bills: List<Bill> = emptyList(),
+    private val onBillClick: (Bill) -> Unit
 ) : RecyclerView.Adapter<BillAdapter.BillViewHolder>() {
 
     class BillViewHolder(
@@ -37,6 +39,7 @@ class BillAdapter(
         holder.binding.apply {
             billNumber.text = bill.number
             billTitle.text = bill.title
+
             billLastAction.text =
                 if (bill.lastAction.isBlank()) {
                     "Latest action: Not available"
@@ -50,6 +53,10 @@ class BillAdapter(
                 } else {
                     "Date: ${bill.lastActionDate}"
                 }
+
+            root.setOnClickListener {
+                onBillClick(bill)
+            }
         }
     }
 
