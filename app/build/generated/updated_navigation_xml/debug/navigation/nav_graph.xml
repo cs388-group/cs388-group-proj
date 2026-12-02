@@ -99,5 +99,43 @@ app:startDestination="@id/welcomeFragment" >
             app:argType="boolean" />
     </action>
 
+    <!-- Navigate to Bill Details -->
+    <action
+        android:id="@+id/action_bills_to_bill_details"
+        app:destination="@id/billDetailsFragment" />
+
+</fragment>
+
+<!-- BILL DETAILS -->
+<fragment
+    android:id="@+id/billDetailsFragment"
+    android:name="com.example.legisly.ui.BillDetailsFragment"
+    android:label="Bill Details" >
+
+    <argument
+        android:name="billId"
+        android:defaultValue="-1"
+        app:argType="integer" />
+    <argument
+        android:name="billNumber"
+        android:defaultValue=""
+        app:argType="string" />
+    <argument
+        android:name="billTitle"
+        android:defaultValue=""
+        app:argType="string" />
+    <argument
+        android:name="description"
+        android:defaultValue=""
+        app:argType="string" />
+    <argument
+        android:name="lastAction"
+        android:defaultValue=""
+        app:argType="string" />
+    <argument
+        android:name="lastActionDate"
+        android:defaultValue=""
+        app:argType="string" />
+
 </fragment>
 </navigation>

@@ -3810,6 +3810,7 @@ id action_bar_root
 id action_bar_spinner
 id action_bar_subtitle
 id action_bar_title
+id action_bills_to_bill_details
 id action_bills_to_location
 id action_completion_to_home
 id action_container
@@ -3864,6 +3865,14 @@ id beginning
 id below
 id bestChoice
 id billActionDate
+id billDetailsActionDate
+id billDetailsAdditionalInfo
+id billDetailsDescription
+id billDetailsFragment
+id billDetailsLastAction
+id billDetailsNumber
+id billDetailsStatus
+id billDetailsTitle
 id billLastAction
 id billNumber
 id billTitle
@@ -4482,6 +4491,7 @@ layout design_navigation_menu
 layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
+layout fragment_bill_details
 layout fragment_bills
 layout fragment_completion
 layout fragment_home

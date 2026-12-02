@@ -18,6 +18,7 @@ drawable ic_location
 drawable ic_profile
 drawable ic_saved
 drawable is_arrow_right
+id action_bills_to_bill_details
 id action_bills_to_location
 id action_completion_to_home
 id action_home_to_bills
@@ -29,6 +30,14 @@ id adjustPreferencesButton
 id backButton
 id backToStartButton
 id billActionDate
+id billDetailsActionDate
+id billDetailsAdditionalInfo
+id billDetailsDescription
+id billDetailsFragment
+id billDetailsLastAction
+id billDetailsNumber
+id billDetailsStatus
+id billDetailsTitle
 id billLastAction
 id billNumber
 id billTitle
@@ -76,6 +85,7 @@ id welcomeFragment
 id zipCodeInput
 id zipCodeInputLayout
 layout activity_main
+layout fragment_bill_details
 layout fragment_bills
 layout fragment_completion
 layout fragment_home
