@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.example.legisly.app-mergeDebugResources-47:/values-v28/values-v28.xml",
+            "outputFile": "com.example.legisly.app-mergeDebugResources-49:/values-v28/values-v28.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\andres\\.gradle\\caches\\9.3.0\\transforms\\78df2911716062c8370449e75ea1fcb9\\workspace\\transformed\\material-1.13.0\\res\\values-v28\\values-v28.xml",
+                    "source": "C:\\Users\\durzy\\.gradle\\caches\\9.3.0\\transforms\\78df2911716062c8370449e75ea1fcb9\\workspace\\transformed\\material-1.13.0\\res\\values-v28\\values-v28.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -23,7 +23,7 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\andres\\.gradle\\caches\\9.3.0\\transforms\\3b5a1fc93d02cbde7212e08a04ce734f\\workspace\\transformed\\appcompat-1.7.1\\res\\values-v28\\values-v28.xml",
+                    "source": "C:\\Users\\durzy\\.gradle\\caches\\9.3.0\\transforms\\3b5a1fc93d02cbde7212e08a04ce734f\\workspace\\transformed\\appcompat-1.7.1\\res\\values-v28\\values-v28.xml",
                     "from": {
                         "startLines": "2,3,4,8",
                         "startColumns": "4,4,4,4",

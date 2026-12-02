@@ -63,7 +63,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-
         val navHost = supportFragmentManager
             .findFragmentById(R.id.navHostFragment) as NavHostFragment
         navController = navHost.navController

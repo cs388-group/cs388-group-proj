@@ -11,6 +11,7 @@ import com.example.legisly.data.UserPreferences
 import com.example.legisly.databinding.FragmentBillsBinding
 import com.example.legisly.models.Bill
 import com.example.legisly.network.ApiClient
+import com.example.legisly.repository.LocationRepository
 import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.launch
 import androidx.navigation.fragment.findNavController
@@ -28,6 +29,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
+        Log.e("FRAGMENT_DEBUG", "BillsFragment onViewCreated called")
 
         _binding = FragmentBillsBinding.bind(view)
         userPreferences = UserPreferences(requireContext())
@@ -54,7 +56,46 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             adapter = billAdapter
         }
 
-        loadNewJerseyBills()
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val savedZip = userPreferences.getZipCode()
+                val location = LocationRepository().getZipLocation(savedZip)
+
+                Log.d(
+                    "ZIP_DEBUG",
+                    "Saved ZIP: $savedZip, Detected state: ${location.stateAbbreviation}"
+                )
+
+                // Load bills based on the detected state
+                when (location.stateAbbreviation) {
+                    "NY" -> {
+                        Log.d("STATE_DEBUG", "Loading New York bills")
+                        binding.sessionTitle.text = "New York"
+                        loadNyStatewideBills()
+                    }
+
+                    "NJ" -> {
+                        Log.d("STATE_DEBUG", "Loading New Jersey bills")
+                        binding.sessionTitle.text = "New Jersey"
+                        loadNewJerseyBills()
+                    }
+
+                    else -> {
+                        showError(
+                            "Currently, only NY and NJ are supported. " +
+                                    "Detected: ${location.state}"
+                        )
+                    }
+                }
+
+            } catch (e: Exception) {
+                Log.e("ZIP_DEBUG", "ZIP lookup failed", e)
+            }
+        }
+        //loadNewJerseyBills()
+        //testDistrictLookup()
+        //loadNyStatewideBills()
+
     }
 
     private fun loadNewJerseyBills() {
@@ -234,6 +275,102 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                 showError("Unable to load bills: ${e.localizedMessage ?: e.message}")
             } finally {
                 binding.progressBar.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun loadNyStatewideBills() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                binding.statusText.text = "Loading NY statewide bills..."
+
+                val bills = LocationRepository().getStatewideBills(
+                    apiKey = BuildConfig.NY_API_KEY,
+                    limit = 20
+                )
+
+                billAdapter.updateBills(bills)
+
+                binding.statusText.text =
+                    "Showing ${bills.size} NY statewide bills"
+
+                Log.d(
+                    "NY_STATEWIDE_DEBUG",
+                    "Displayed ${bills.size} statewide bills"
+                )
+
+            } catch (e: Exception) {
+                Log.e(
+                    "NY_STATEWIDE_DEBUG",
+                    "Failed to load statewide bills",
+                    e
+                )
+                showError("Unable to load NY statewide bills.")
+            }
+        }
+    }
+
+    private fun testDistrictLookup(){
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val repository = LocationRepository()
+
+                val district = repository.getLocationDistricts(
+                    "125 East 71st Street, Manhattan, New York 10021"
+                )
+
+                Log.d("DISTRICT_TEST", "Senate: ${district.senateDistrict}")
+                Log.d("DISTRICT_TEST", "Assembly: ${district.assemblyDistrict}")
+
+                //Log each representative
+                val representatives = repository.getRepresentatives(
+                    district = district,
+                    apiKey = BuildConfig.NY_API_KEY
+                )
+
+                // Log each representative
+                val districtBills = repository.getDistrictSponsoredBills(
+                    representatives,
+                    BuildConfig.NY_API_KEY
+                )
+
+                Log.d(
+                    "NY_BILLS_DEBUG",
+                    "Total district sponsored bills: ${districtBills.size}"
+                )
+
+                requireActivity().runOnUiThread {
+                    billAdapter.updateBills(districtBills)
+                }
+
+
+            } catch (e: Exception) {
+                Log.e("DISTRICT_TEST", "District lookup failed", e)
+            }
+        }
+    }
+
+    private fun testStatewideBills() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val bills = LocationRepository().getStatewideBills(
+                    apiKey = BuildConfig.NY_API_KEY,
+                    limit = 5
+                )
+
+                Log.d(
+                    "NY_STATEWIDE_DEBUG",
+                    "Parsed bills: ${bills.size}"
+                )
+
+                bills.forEach { bill ->
+                    Log.d(
+                        "NY_STATEWIDE_DEBUG",
+                        "${bill.number} | ${bill.title} | ${bill.lastAction}"
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e("NY_STATEWIDE_DEBUG", "Statewide bills test failed", e)
             }
         }
     }
