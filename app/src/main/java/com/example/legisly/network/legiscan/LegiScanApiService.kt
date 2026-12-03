@@ -27,4 +27,18 @@ interface LegiScanApiService {
         @Query("op") op: String = "getBill",
         @Query("id") billId: Int
     ): JsonObject
+
+    @GET("./")
+    suspend fun getRollCall(
+        @Query("key") apiKey: String,
+        @Query("op") op: String = "getRollCall",
+        @Query("id") rollCallId: Int
+    ): JsonObject
+
+    @GET("./")
+    suspend fun getPerson(
+        @Query("key") apiKey: String,
+        @Query("op") op: String = "getPerson",
+        @Query("id") personId: Int
+    ): JsonObject
 }

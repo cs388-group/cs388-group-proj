@@ -74,13 +74,7 @@ class HomeFragment : Fragment() {
             ).show()
         }
 
-        binding.profileButton.setOnClickListener {
-            Toast.makeText(
-                requireContext(),
-                "Profile coming soon!",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+
 
         binding.houseRepresentativeCard.setOnClickListener {
             Toast.makeText(
