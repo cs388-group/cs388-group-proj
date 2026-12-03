@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import com.example.legisly.BuildConfig
 import com.example.legisly.R
 import com.example.legisly.databinding.FragmentBillDetailsBinding
@@ -27,11 +28,13 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
 
         _binding = FragmentBillDetailsBinding.bind(view)
 
-        val args = arguments
+        binding.billDetailsBackButton.setOnClickListener {
+            findNavController().navigateUp()
+        }
 
+        val args = arguments
         val billId = args?.getInt("billId", -1) ?: -1
 
-        // Show the basic information passed from the Bills page.
         binding.billDetailsNumber.text =
             args?.getString("billNumber") ?: "Unknown bill"
 
@@ -66,7 +69,7 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
         viewLifecycleOwner.lifecycleScope.launch {
 
             binding.billDetailsAdditionalInfo.text =
-                "Loading full bill information..."
+                "Loading bill information and voting records..."
 
             try {
                 val apiKey = BuildConfig.LEGISCAN_API_KEY
@@ -82,13 +85,7 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
                     billId = billId
                 )
 
-                Log.d("LEGISLY_BILL_DETAILS", response.toString())
-
-                val responseStatus = response.get("status")
-                    ?.takeIf { !it.isJsonNull }
-                    ?.asString
-
-                if (responseStatus != "OK") {
+                if (response.get("status")?.asString != "OK") {
                     binding.billDetailsAdditionalInfo.text =
                         "LegiScan could not retrieve this bill."
                     return@launch
@@ -102,20 +99,22 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
                     return@launch
                 }
 
-                displayBill(bill)
+                displayBill(bill, apiKey)
 
             } catch (e: Exception) {
                 Log.e("LEGISLY_BILL_DETAILS", "Failed to load bill", e)
 
                 binding.billDetailsAdditionalInfo.text =
-                    "Unable to load full bill details.\n\n" +
+                    "Unable to load bill details.\n\n" +
                             (e.localizedMessage ?: "Unknown error")
             }
         }
     }
 
-    private fun displayBill(bill: JsonObject) {
-
+    private suspend fun displayBill(
+        bill: JsonObject,
+        apiKey: String
+    ) {
         fun string(field: String): String {
             val value = bill.get(field)
 
@@ -130,39 +129,67 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
             }
         }
 
-        binding.billDetailsNumber.text =
-            string("bill_number").ifBlank {
-                binding.billDetailsNumber.text.toString()
+        fun getStatusText(status: String): String {
+            return when (status) {
+                "1" -> "Introduced"
+                "2" -> "Engrossed"
+                "3" -> "Enrolled"
+                "4" -> "Passed"
+                "5" -> "Vetoed"
+                "6" -> "Failed"
+                "7" -> "Pending"
+                else -> status.ifBlank { "Not available" }
+            }
+        }
+
+        val billNumber = string("bill_number")
+        if (billNumber.isNotBlank()) {
+            binding.billDetailsNumber.text = billNumber
+        }
+
+        val title = string("title")
+        if (title.isNotBlank()) {
+            binding.billDetailsTitle.text = title
+        }
+
+        val description = string("description")
+        binding.billDetailsDescription.text =
+            description.ifBlank {
+                "No bill summary is currently available."
             }
 
-        binding.billDetailsTitle.text =
-            string("title").ifBlank {
-                binding.billDetailsTitle.text.toString()
-            }
-
-        val status = string("status")
+        val status = getStatusText(string("status"))
         val statusDate = string("status_date")
 
         binding.billDetailsStatus.text =
-            if (status.isNotBlank()) {
-                "Current Status: $status" +
-                        if (statusDate.isNotBlank()) " ($statusDate)" else ""
-            } else {
-                "Current Status: Not available"
-            }
-
-        val description = string("description")
-
-        binding.billDetailsDescription.text =
-            description.ifBlank {
-                "No bill description is currently available."
-            }
+            "Current Status: $status" +
+                    if (statusDate.isNotBlank()) " ($statusDate)" else ""
 
         val history = bill.getAsJsonArray("history")
-        val sponsors = bill.getAsJsonArray("sponsors")
-        val votes = bill.getAsJsonArray("votes")
-        val texts = bill.getAsJsonArray("texts")
-        val amendments = bill.getAsJsonArray("amendments")
+        val latestAction = history
+            ?.lastOrNull()
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject
+
+        if (latestAction != null) {
+            val actionText = latestAction.get("action")
+                ?.takeIf { !it.isJsonNull }
+                ?.asString
+                ?: ""
+
+            val actionDate = latestAction.get("date")
+                ?.takeIf { !it.isJsonNull }
+                ?.asString
+                ?: ""
+
+            if (actionText.isNotBlank()) {
+                binding.billDetailsLastAction.text = actionText
+            }
+
+            if (actionDate.isNotBlank()) {
+                binding.billDetailsActionDate.text = actionDate
+            }
+        }
 
         val sections = mutableListOf<String>()
 
@@ -171,130 +198,182 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
 
         addField(sections, "Bill ID", string("bill_id"))
         addField(sections, "Bill Type", string("bill_type"))
-        addField(sections, "Session", string("session"))
         addField(sections, "State", string("state"))
         addField(sections, "Status Date", statusDate)
-        addField(sections, "Bill URL", string("url"))
 
-        // SPONSORS
-        sections.add("\nSPONSORS")
+        // VOTING RESULTS
+        sections.add("\nVOTING RESULTS")
 
-        if (sponsors != null && sponsors.size() > 0) {
-            sponsors.forEachIndexed { index, element ->
-                if (element.isJsonObject) {
-                    val sponsor = element.asJsonObject
+        val rollCalls = bill.getAsJsonArray("votes")
 
-                    val name = sponsor.get("name")
-                        ?.takeIf { !it.isJsonNull }
-                        ?.asString ?: "Unknown"
+        if (rollCalls == null || rollCalls.size() == 0) {
+            sections.add("No roll-call voting records are available for this bill.")
+        } else {
+            // Cache names so the same legislator does not need to be looked up twice.
+            val personNames = mutableMapOf<Int, String>()
 
-                    val party = sponsor.get("party")
-                        ?.takeIf { !it.isJsonNull }
-                        ?.asString ?: ""
+            rollCalls.forEachIndexed { index, element ->
 
-                    val role = sponsor.get("role")
-                        ?.takeIf { !it.isJsonNull }
-                        ?.asString ?: ""
+                if (!element.isJsonObject) return@forEachIndexed
+
+                val rollCallReference = element.asJsonObject
+                val rollCallId = rollCallReference.get("roll_call_id")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asInt ?: -1
+
+                if (rollCallId <= 0) return@forEachIndexed
+
+                try {
+                    val rollCallResponse =
+                        ApiClient.legiscanApi.getRollCall(
+                            apiKey = apiKey,
+                            rollCallId = rollCallId
+                        )
+
+                    if (rollCallResponse.get("status")?.asString != "OK") {
+                        sections.add(
+                            "\nVote ${index + 1}: Unable to retrieve this voting record."
+                        )
+                        return@forEachIndexed
+                    }
+
+                    val rollCall =
+                        rollCallResponse.getAsJsonObject("roll_call")
+
+                    if (rollCall == null) return@forEachIndexed
+
+                    val date = getValue(rollCall, "date")
+                    val description = getValue(rollCall, "desc")
+                    val chamber = getValue(rollCall, "chamber")
+
+                    val yea = getValue(rollCall, "yea")
+                    val nay = getValue(rollCall, "nay")
+                    val absent = getValue(rollCall, "absent")
+                    val notVoting = getValue(rollCall, "nv")
+                    val total = getValue(rollCall, "total")
 
                     sections.add(
-                        "${index + 1}. $name" +
-                                if (party.isNotBlank() || role.isNotBlank()) {
-                                    " ($party $role)".trim()
-                                } else {
-                                    ""
+                        "\nVOTE ${index + 1}" +
+                                "\n$description" +
+                                "\nDate: $date" +
+                                if (chamber != "Unavailable") "\nChamber: $chamber" else ""
+                    )
+
+                    sections.add(
+                        "RESULTS" +
+                                "\nYes: $yea" +
+                                "\nNo: $nay" +
+                                "\nAbsent: $absent" +
+                                "\nNot voting: $notVoting" +
+                                "\nTotal: $total"
+                    )
+
+                    val individualVotes =
+                        rollCall.getAsJsonArray("votes")
+
+                    if (individualVotes == null ||
+                        individualVotes.size() == 0
+                    ) {
+                        sections.add("Individual legislator votes unavailable.")
+                        return@forEachIndexed
+                    }
+
+                    val yesVotes = mutableListOf<String>()
+                    val noVotes = mutableListOf<String>()
+                    val absentVotes = mutableListOf<String>()
+                    val otherVotes = mutableListOf<String>()
+
+                    individualVotes.forEach { voteElement ->
+
+                        if (!voteElement.isJsonObject) return@forEach
+
+                        val vote = voteElement.asJsonObject
+
+                        val personId = vote.get("people_id")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asInt ?: -1
+
+                        val voteText = getValue(vote, "vote_text")
+                        var personName = "Unknown legislator"
+
+                        if (personId > 0) {
+                            personName = personNames[personId]
+                                ?: try {
+                                    val personResponse =
+                                        ApiClient.legiscanApi.getPerson(
+                                            apiKey = apiKey,
+                                            personId = personId
+                                        )
+
+                                    val person =
+                                        personResponse.getAsJsonObject("person")
+
+                                    val name = person?.get("name")
+                                        ?.takeIf { !it.isJsonNull }
+                                        ?.asString
+                                        ?: "Unknown legislator"
+
+                                    personNames[personId] = name
+                                    name
+
+                                } catch (e: Exception) {
+                                    Log.e(
+                                        "LEGISLY_BILL_DETAILS",
+                                        "Could not retrieve legislator $personId",
+                                        e
+                                    )
+                                    "Unknown legislator (ID: $personId)"
                                 }
+                        }
+
+                        val voteEntry = "$personName ($voteText)"
+
+                        when (voteText.lowercase()) {
+                            "yea", "yes" -> yesVotes.add(voteEntry)
+                            "nay", "no" -> noVotes.add(voteEntry)
+                            "absent" -> absentVotes.add(voteEntry)
+                            else -> otherVotes.add(voteEntry)
+                        }
+                    }
+
+                    sections.add("\nYES VOTES")
+                    sections.add(
+                        yesVotes.takeIf { it.isNotEmpty() }
+                            ?.joinToString("\n")
+                            ?: "No Yes votes listed."
                     )
-                }
-            }
-        } else {
-            sections.add("Sponsor information unavailable.")
-        }
 
-        // LEGISLATIVE HISTORY
-        sections.add("\nLEGISLATIVE HISTORY")
+                    sections.add("\nNO VOTES")
+                    sections.add(
+                        noVotes.takeIf { it.isNotEmpty() }
+                            ?.joinToString("\n")
+                            ?: "No No votes listed."
+                    )
 
-        if (history != null && history.size() > 0) {
-            history.forEachIndexed { index, element ->
-                if (element.isJsonObject) {
-                    val action = element.asJsonObject
+                    sections.add("\nABSENT")
+                    sections.add(
+                        absentVotes.takeIf { it.isNotEmpty() }
+                            ?.joinToString("\n")
+                            ?: "No absent legislators listed."
+                    )
 
-                    val date = action.get("date")
-                        ?.takeIf { !it.isJsonNull }
-                        ?.asString ?: ""
+                    if (otherVotes.isNotEmpty()) {
+                        sections.add("\nOTHER / NOT VOTING")
+                        sections.add(otherVotes.joinToString("\n"))
+                    }
 
-                    val descriptionText = action.get("action")
-                        ?.takeIf { !it.isJsonNull }
-                        ?.asString ?: "Action unavailable"
+                } catch (e: Exception) {
+                    Log.e(
+                        "LEGISLY_BILL_DETAILS",
+                        "Failed to load roll call $rollCallId",
+                        e
+                    )
 
                     sections.add(
-                        "${index + 1}. $date\n$descriptionText"
+                        "\nVote ${index + 1}: Could not load individual voting details."
                     )
                 }
             }
-        } else {
-            sections.add("Legislative history unavailable.")
-        }
-
-        // VOTING RECORDS
-        sections.add("\nVOTING RECORDS")
-
-        if (votes != null && votes.size() > 0) {
-            votes.forEachIndexed { index, element ->
-                if (element.isJsonObject) {
-                    val vote = element.asJsonObject
-
-                    sections.add(
-                        "${index + 1}. " +
-                                getValue(vote, "date") + "\n" +
-                                getValue(vote, "desc") + "\n" +
-                                "Yea: ${getValue(vote, "yea")}, " +
-                                "Nay: ${getValue(vote, "nay")}, " +
-                                "Absent: ${getValue(vote, "absent")}"
-                    )
-                }
-            }
-        } else {
-            sections.add("No voting records available.")
-        }
-
-        // BILL TEXT VERSIONS
-        sections.add("\nBILL TEXT VERSIONS")
-
-        if (texts != null && texts.size() > 0) {
-            texts.forEachIndexed { index, element ->
-                if (element.isJsonObject) {
-                    val textVersion = element.asJsonObject
-
-                    sections.add(
-                        "${index + 1}. " +
-                                getValue(textVersion, "date") + "\n" +
-                                getValue(textVersion, "type") + "\n" +
-                                getValue(textVersion, "url")
-                    )
-                }
-            }
-        } else {
-            sections.add("Bill text versions unavailable.")
-        }
-
-        // AMENDMENTS
-        sections.add("\nAMENDMENTS")
-
-        if (amendments != null && amendments.size() > 0) {
-            amendments.forEachIndexed { index, element ->
-                if (element.isJsonObject) {
-                    val amendment = element.asJsonObject
-
-                    sections.add(
-                        "${index + 1}. " +
-                                getValue(amendment, "date") + "\n" +
-                                getValue(amendment, "title") + "\n" +
-                                getValue(amendment, "description")
-                    )
-                }
-            }
-        } else {
-            sections.add("No amendments listed.")
         }
 
         binding.billDetailsAdditionalInfo.text =

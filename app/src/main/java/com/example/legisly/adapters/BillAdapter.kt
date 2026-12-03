@@ -1,6 +1,7 @@
-
 package com.example.legisly.adapters
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -39,6 +40,33 @@ class BillAdapter(
         holder.binding.apply {
             billNumber.text = bill.number
             billTitle.text = bill.title
+
+            billStatus.text = bill.status
+
+            val statusColor = when (bill.status.lowercase()) {
+                "passed" -> Color.rgb(220, 252, 231)
+                "failed", "vetoed" -> Color.rgb(254, 226, 226)
+                "introduced" -> Color.rgb(219, 234, 254)
+                "engrossed", "enrolled" -> Color.rgb(254, 243, 199)
+                else -> Color.rgb(229, 231, 235)
+            }
+
+            val textColor = when (bill.status.lowercase()) {
+                "passed" -> Color.rgb(22, 101, 52)
+                "failed", "vetoed" -> Color.rgb(153, 27, 27)
+                "introduced" -> Color.rgb(30, 64, 175)
+                "engrossed", "enrolled" -> Color.rgb(146, 64, 14)
+                else -> Color.rgb(75, 85, 99)
+            }
+
+            billStatus.setTextColor(textColor)
+
+            val badgeBackground = GradientDrawable().apply {
+                setColor(statusColor)
+                cornerRadius = 20f
+            }
+
+            billStatus.background = badgeBackground
 
             billLastAction.text =
                 if (bill.lastAction.isBlank()) {

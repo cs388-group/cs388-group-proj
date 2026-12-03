@@ -7,10 +7,44 @@
     android:background="@color/screen_background"
     android:padding="22dp">
 
+    <!-- Bills header and three-dot menu -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        >
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Browse Bills"
+            android:textColor="@color/navy"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/billsCategoryMenu"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="⌄"
+            android:textColor="@color/navy"
+            android:textSize="30sp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="Choose bill category" />
+
+    </LinearLayout>
+
     <TextView
         android:id="@+id/sessionTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
         android:textColor="@color/navy"
         android:textSize="24sp"
         android:textStyle="bold" />
@@ -22,6 +56,23 @@
         android:layout_marginTop="4dp"
         android:textColor="@color/muted_text"
         android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/billsStatusMenu"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="All Statuses  ⌄"
+        android:textColor="@color/navy"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Filter bills by status" />
 
     <ProgressBar
         android:id="@+id/progressBar"

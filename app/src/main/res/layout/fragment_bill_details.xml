@@ -9,6 +9,20 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="20dp">
+        <!-- headerr -->
+        <TextView
+            android:id="@+id/billDetailsBackButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:text="‹  Back"
+            android:textColor="@color/navy"
+            android:textSize="18sp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground" />
 
         <!-- Bill Number -->
         <TextView

@@ -1,10 +1,13 @@
+
 package com.example.legisly
 
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.PopupMenu
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.legisly.adapters.BillAdapter
 import com.example.legisly.data.UserPreferences
@@ -14,12 +17,16 @@ import com.example.legisly.network.ApiClient
 import com.example.legisly.repository.LocationRepository
 import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.launch
-import androidx.navigation.fragment.findNavController
 
 class BillsFragment : Fragment(R.layout.fragment_bills) {
 
     private var _binding: FragmentBillsBinding? = null
     private val binding get() = _binding!!
+
+    private var allBills: List<Bill> = emptyList()
+    private var selectedCategory: String = "All Bills"
+    private var selectedStatus: String = "All Statuses"
+
 
     private lateinit var billAdapter: BillAdapter
     private lateinit var userPreferences: UserPreferences
@@ -29,11 +36,58 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
+
         Log.e("FRAGMENT_DEBUG", "BillsFragment onViewCreated called")
 
         _binding = FragmentBillsBinding.bind(view)
+
         userPreferences = UserPreferences(requireContext())
 
+        // Set up the category menu
+        // Set up the status filter menu
+        // Set up the category dropdown
+        binding.billsCategoryMenu.setOnClickListener { anchor ->
+
+            val popupMenu = PopupMenu(requireContext(), anchor)
+
+            popupMenu.menu.add("All Bills")
+            popupMenu.menu.add("Senate Bills")
+            popupMenu.menu.add("House / Assembly Bills")
+            popupMenu.menu.add("Local Bills")
+
+            popupMenu.setOnMenuItemClickListener { item ->
+                binding.billsCategoryMenu.text = "${item.title}  ⌄"
+                showBillsByCategory(item.title.toString())
+                true
+            }
+
+            popupMenu.show()
+        }
+
+// Set up the status dropdown
+        binding.billsStatusMenu.setOnClickListener { anchor ->
+
+            val popupMenu = PopupMenu(requireContext(), anchor)
+
+            popupMenu.menu.add("All Statuses")
+            popupMenu.menu.add("Passed")
+            popupMenu.menu.add("Introduced")
+            popupMenu.menu.add("Engrossed")
+            popupMenu.menu.add("Enrolled")
+            popupMenu.menu.add("Failed")
+            popupMenu.menu.add("Vetoed")
+
+            popupMenu.setOnMenuItemClickListener { item ->
+                selectedStatus = item.title.toString()
+                binding.billsStatusMenu.text = "$selectedStatus  ⌄"
+                showBillsByCategory(selectedCategory)
+                true
+            }
+
+            popupMenu.show()
+        }
+
+        // Set up bill adapter and bill details navigation
         billAdapter = BillAdapter { bill ->
 
             val bundle = Bundle().apply {
@@ -56,6 +110,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             adapter = billAdapter
         }
 
+        // Determine the user's state using their saved ZIP code
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val savedZip = userPreferences.getZipCode()
@@ -66,8 +121,8 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                     "Saved ZIP: $savedZip, Detected state: ${location.stateAbbreviation}"
                 )
 
-                // Load bills based on the detected state
                 when (location.stateAbbreviation) {
+
                     "NY" -> {
                         Log.d("STATE_DEBUG", "Loading New York bills")
                         binding.sessionTitle.text = "New York"
@@ -90,16 +145,57 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
 
             } catch (e: Exception) {
                 Log.e("ZIP_DEBUG", "ZIP lookup failed", e)
+                showError("Unable to determine your location.")
             }
         }
-        //loadNewJerseyBills()
-        //testDistrictLookup()
-        //loadNyStatewideBills()
-
     }
 
+    // Filter the loaded bills based on the selected category
+    // Filter bills using both category and status
+    private fun showBillsByCategory(category: String) {
+
+        selectedCategory = category
+
+        // First filter by category
+        val categoryFilteredBills = when (category) {
+
+            "Senate Bills" -> {
+                allBills.filter {
+                    it.number.trim().startsWith("S", ignoreCase = true)
+                }
+            }
+
+            "House / Assembly Bills" -> {
+                allBills.filter {
+                    it.number.trim().startsWith("A", ignoreCase = true)
+                }
+            }
+
+            else -> {
+                allBills
+            }
+        }
+
+        // Then filter by status
+        val filteredBills = if (selectedStatus == "All Statuses") {
+            categoryFilteredBills
+        } else {
+            categoryFilteredBills.filter {
+                it.status.equals(selectedStatus, ignoreCase = true)
+            }
+        }
+
+        billAdapter.updateBills(filteredBills)
+
+        binding.resultsSubtitle.text =
+            "${filteredBills.size} bills found"
+    }
+
+    // Load New Jersey statewide bills
     private fun loadNewJerseyBills() {
+
         viewLifecycleOwner.lifecycleScope.launch {
+
             binding.progressBar.visibility = View.VISIBLE
             binding.statusText.visibility = View.GONE
 
@@ -117,6 +213,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                         apiKey = apiKey,
                         state = "NJ"
                     )
+
                 Log.d("LEGISCAN_DEBUG", "Session response: $sessionResponse")
 
                 val statusStr = try {
@@ -146,7 +243,9 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
 
                 // STEP 2: Find the newest session
                 val latestSession = sessions
-                    .mapNotNull { if (it.isJsonObject) it.asJsonObject else null }
+                    .mapNotNull {
+                        if (it.isJsonObject) it.asJsonObject else null
+                    }
                     .maxWithOrNull(
                         compareBy(
                             { it.get("year_end")?.asInt ?: 0 },
@@ -196,19 +295,25 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                     return@launch
                 }
 
-                Log.d("LEGISCAN_DEBUG", "Masterlist count: ${masterList.entrySet().size}")
+                Log.d(
+                    "LEGISCAN_DEBUG",
+                    "Masterlist count: ${masterList.entrySet().size}"
+                )
 
                 // STEP 4: Convert JSON objects into Bill models
-                val allBills = masterList.entrySet()
+                val fetchedBills = masterList.entrySet()
                     .filter { it.key != "session" }
                     .mapNotNull { entry ->
+
                         val item = entry.value
+
                         if (!item.isJsonObject) return@mapNotNull null
 
                         val billData = item.asJsonObject
 
                         fun getString(field: String): String {
                             val value = billData.get(field)
+
                             return if (value == null || value.isJsonNull) {
                                 ""
                             } else {
@@ -217,8 +322,21 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                         }
 
                         val billIdValue = billData.get("bill_id")
+
                         if (billIdValue == null || billIdValue.isJsonNull) {
                             return@mapNotNull null
+                        }
+
+                        val statusCode = billData.get("status")?.asInt ?: 0
+
+                        val statusText = when (statusCode) {
+                            1 -> "Introduced"
+                            2 -> "Engrossed"
+                            3 -> "Enrolled"
+                            4 -> "Passed"
+                            5 -> "Vetoed"
+                            6 -> "Failed"
+                            else -> "Unknown"
                         }
 
                         Bill(
@@ -227,60 +345,111 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                             title = getString("title").ifBlank { "Title unavailable" },
                             description = getString("description"),
                             lastAction = getString("last_action"),
-                            lastActionDate = getString("last_action_date")
+                            lastActionDate = getString("last_action_date"),
+                            status = statusText
                         )
                     }
 
                 // STEP 5: Filter bills based on selected interests
                 val selectedInterests = userPreferences.getInterests()
+
                 val topicKeywords = mapOf(
-                    "healthcare" to listOf("health", "medicaid", "medicare", "hospital", "doctor", "medical", "insurance", "care", "patient"),
-                    "education" to listOf("school", "education", "student", "college", "university", "teacher", "academic", "tuition"),
-                    "housing" to listOf("house", "housing", "rent", "tenant", "mortgage", "property", "residential", "zoning"),
-                    "taxes" to listOf("tax", "revenue", "fee", "fiscal", "assessment", "income", "sales"),
-                    "transportation" to listOf("transit", "road", "highway", "traffic", "vehicle", "driver", "transportation", "rail", "bus", "bridge"),
-                    "environment" to listOf("environment", "climate", "energy", "water", "clean", "pollution", "solar", "conservation", "waste"),
-                    "public_safety" to listOf("police", "fire", "safety", "crime", "court", "justice", "emergency", "security", "firearm"),
-                    "economy" to listOf("job", "business", "economy", "economic", "employment", "wage", "commerce", "labor", "workforce")
+                    "healthcare" to listOf(
+                        "health", "medicaid", "medicare", "hospital",
+                        "doctor", "medical", "insurance", "care", "patient"
+                    ),
+                    "education" to listOf(
+                        "school", "education", "student", "college",
+                        "university", "teacher", "academic", "tuition"
+                    ),
+                    "housing" to listOf(
+                        "house", "housing", "rent", "tenant",
+                        "mortgage", "property", "residential", "zoning"
+                    ),
+                    "taxes" to listOf(
+                        "tax", "revenue", "fee", "fiscal",
+                        "assessment", "income", "sales"
+                    ),
+                    "transportation" to listOf(
+                        "transit", "road", "highway", "traffic",
+                        "vehicle", "driver", "transportation",
+                        "rail", "bus", "bridge"
+                    ),
+                    "environment" to listOf(
+                        "environment", "climate", "energy", "water",
+                        "clean", "pollution", "solar", "conservation", "waste"
+                    ),
+                    "public_safety" to listOf(
+                        "police", "fire", "safety", "crime",
+                        "court", "justice", "emergency", "security", "firearm"
+                    ),
+                    "economy" to listOf(
+                        "job", "business", "economy", "economic",
+                        "employment", "wage", "commerce", "labor", "workforce"
+                    )
                 )
 
-                val activeKeywords = selectedInterests.flatMap { topicKeywords[it] ?: emptyList() }
+                val activeKeywords = selectedInterests.flatMap {
+                    topicKeywords[it] ?: emptyList()
+                }
 
                 val displayBills = if (activeKeywords.isNotEmpty()) {
-                    val matching = allBills.filter { bill ->
+
+                    val matching = fetchedBills.filter { bill ->
                         val text = "${bill.title} ${bill.description}".lowercase()
-                        activeKeywords.any { keyword -> text.contains(keyword) }
+
+                        activeKeywords.any { keyword ->
+                            text.contains(keyword)
+                        }
                     }
-                    if (matching.isNotEmpty()) matching else allBills
+
+                    if (matching.isNotEmpty()) matching else fetchedBills
+
                 } else {
-                    allBills
+                    fetchedBills
                 }.sortedBy { it.number }
 
-                Log.d("LEGISCAN_DEBUG", "Total bills: ${allBills.size}, Displayed bills: ${displayBills.size}")
+                Log.d(
+                    "LEGISCAN_DEBUG",
+                    "Total bills: ${fetchedBills.size}, Displayed bills: ${displayBills.size}"
+                )
 
-                // STEP 6: Display the bills
+                // STEP 6: Save the full displayed list and apply category filter
                 if (displayBills.isEmpty()) {
+
                     showError("No bills were found for your selected topics.")
+
                 } else {
-                    billAdapter.updateBills(displayBills)
-                    binding.resultsSubtitle.text = "${displayBills.size} bills found in New Jersey"
+
+                    allBills = displayBills
+                    showBillsByCategory(selectedCategory)
+
                     binding.statusText.visibility = View.GONE
                 }
 
             } catch (e: JsonSyntaxException) {
                 Log.e("LEGISCAN_DEBUG", "JSON parse error", e)
                 showError("Server response format error. Please try again.")
+
             } catch (e: Exception) {
                 Log.e("LEGISCAN_DEBUG", "Bill loading failed", e)
-                showError("Unable to load bills: ${e.localizedMessage ?: e.message}")
+                showError(
+                    "Unable to load bills: ${e.localizedMessage ?: e.message}"
+                )
+
             } finally {
                 binding.progressBar.visibility = View.GONE
             }
         }
     }
 
+    // Load New York statewide bills
     private fun loadNyStatewideBills() {
+
         viewLifecycleOwner.lifecycleScope.launch {
+
+            binding.progressBar.visibility = View.VISIBLE
+
             try {
                 binding.statusText.text = "Loading NY statewide bills..."
 
@@ -289,10 +458,10 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                     limit = 20
                 )
 
-                billAdapter.updateBills(bills)
+                allBills = bills
+                showBillsByCategory(selectedCategory)
 
-                binding.statusText.text =
-                    "Showing ${bills.size} NY statewide bills"
+                binding.statusText.visibility = View.GONE
 
                 Log.d(
                     "NY_STATEWIDE_DEBUG",
@@ -305,13 +474,20 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                     "Failed to load statewide bills",
                     e
                 )
+
                 showError("Unable to load NY statewide bills.")
+
+            } finally {
+                binding.progressBar.visibility = View.GONE
             }
         }
     }
 
-    private fun testDistrictLookup(){
+    // Test district lookup - not currently used in the main bill-loading flow
+    private fun testDistrictLookup() {
+
         viewLifecycleOwner.lifecycleScope.launch {
+
             try {
                 val repository = LocationRepository()
 
@@ -322,13 +498,11 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                 Log.d("DISTRICT_TEST", "Senate: ${district.senateDistrict}")
                 Log.d("DISTRICT_TEST", "Assembly: ${district.assemblyDistrict}")
 
-                //Log each representative
                 val representatives = repository.getRepresentatives(
                     district = district,
                     apiKey = BuildConfig.NY_API_KEY
                 )
 
-                // Log each representative
                 val districtBills = repository.getDistrictSponsoredBills(
                     representatives,
                     BuildConfig.NY_API_KEY
@@ -339,10 +513,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                     "Total district sponsored bills: ${districtBills.size}"
                 )
 
-                requireActivity().runOnUiThread {
-                    billAdapter.updateBills(districtBills)
-                }
-
+                billAdapter.updateBills(districtBills)
 
             } catch (e: Exception) {
                 Log.e("DISTRICT_TEST", "District lookup failed", e)
@@ -350,8 +521,11 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
         }
     }
 
+    // Test NY statewide bill loading
     private fun testStatewideBills() {
+
         viewLifecycleOwner.lifecycleScope.launch {
+
             try {
                 val bills = LocationRepository().getStatewideBills(
                     apiKey = BuildConfig.NY_API_KEY,
@@ -369,6 +543,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                         "${bill.number} | ${bill.title} | ${bill.lastAction}"
                     )
                 }
+
             } catch (e: Exception) {
                 Log.e("NY_STATEWIDE_DEBUG", "Statewide bills test failed", e)
             }

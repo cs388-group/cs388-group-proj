@@ -6,5 +6,6 @@ data class Bill(
     val title: String,
     val description: String,
     val lastAction: String,
-    val lastActionDate: String
+    val lastActionDate: String,
+    val status: String = "Unknown"
 )
