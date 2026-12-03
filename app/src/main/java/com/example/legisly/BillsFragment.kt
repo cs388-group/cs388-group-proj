@@ -498,7 +498,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             try {
                 val repository = LocationRepository()
 
-                val district = repository.getLocationDistricts(savedZip)
+                val district = repository.getLocationDistrictsForZip(savedZip)
 
                 val representatives = repository.getRepresentatives(
                     district = district,
