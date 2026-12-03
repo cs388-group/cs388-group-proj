@@ -105,28 +105,5 @@
             app:cornerRadius="9dp"
             app:backgroundTint="@color/navy" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/loginButton"
-                style="@style/Widget.Legisly.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="Login" />
-            <Space android:layout_width="8dp" android:layout_height="1dp" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/signUpButton"
-                style="@style/Widget.Legisly.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="Sign Up" />
-        </LinearLayout>
-
-
     </LinearLayout>
 </ScrollView>

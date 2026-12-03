@@ -27,12 +27,6 @@ class WelcomeFragment : Fragment() {
         binding.getStartedButton.setOnClickListener {
             findNavController().navigate(R.id.action_welcome_to_location)
         }
-
-        // Login and registration will be implemented after onboarding.
-        binding.loginButton.setOnClickListener { }
-        binding.signUpButton.setOnClickListener {
-            findNavController().navigate(R.id.action_welcome_to_location)
-        }
     }
 
     override fun onDestroyView() {
