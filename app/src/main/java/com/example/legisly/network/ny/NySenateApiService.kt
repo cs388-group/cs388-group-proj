@@ -18,14 +18,14 @@ interface NySenateApiService {
     suspend fun getSenateMembers(
         @Path("sessionYear") sessionYear: Int,
         @Query("key") apiKey: String,
-        @Query("limit") limit: Int = 100
+        @Query("limit") limit: Int = 1000
     ): JsonObject
 
     @GET("members/{sessionYear}/assembly")
     suspend fun getAssemblyMembers(
         @Path("sessionYear") sessionYear: Int,
         @Query("key") apiKey: String,
-        @Query("limit") limit: Int = 100
+        @Query("limit") limit: Int = 1000
     ): JsonObject
 
     @GET("bills/search")

@@ -118,6 +118,54 @@ class LocationRepository {
         )
     }
 
+    // Look up districts using only a ZIP code. The Census geocoder
+    // rejects a bare ZIP as an address, so first resolve the ZIP
+    // into latitude and longitude (the same API the fragment uses
+    // to detect the state) and query the coordinates endpoint.
+    suspend fun getLocationDistrictsForZip(
+        zipCode: String
+    ): District {
+        val location = getZipLocation(zipCode)
+
+        val response = ApiClient.censusApi.getDistrictsByCoordinates(
+            longitude = location.longitude.toString(),
+            latitude = location.latitude.toString()
+        )
+
+        val geographies = response
+            .getAsJsonObject("result")
+            ?.getAsJsonObject("geographies")
+            ?: throw Exception("Missing geographic information.")
+
+        val senateKey = geographies.keySet().find {
+            it.endsWith("State Legislative Districts - Upper")
+        }
+
+        val assemblyKey = geographies.keySet().find {
+            it.endsWith("State Legislative Districts - Lower")
+        }
+
+        val senateDistrict = senateKey?.let {
+            getDistrictNumber(geographies, it)
+        }
+
+        val assemblyDistrict = assemblyKey?.let {
+            getDistrictNumber(geographies, it)
+        }
+
+        Log.d(
+            "CENSUS_DEBUG",
+            "ZIP: $zipCode, Senate: $senateDistrict, Assembly: $assemblyDistrict"
+        )
+
+        return District(
+            state = location.stateAbbreviation,
+            senateDistrict = senateDistrict,
+            assemblyDistrict = assemblyDistrict,
+            matchedAddress = location.placeName
+        )
+    }
+
     private fun findMemberId(
         response: JsonObject,
         districtCode: String?
@@ -327,7 +375,11 @@ class LocationRepository {
                 lastActionDate = status?.get("actionDate")
                     ?.takeUnless { it.isJsonNull }
                     ?.asString
-                    ?: ""
+                    ?: "",
+
+                // Bills sponsored by the user's district
+                // representatives are the "local" bills.
+                isLocal = true
             )
         }
     }
