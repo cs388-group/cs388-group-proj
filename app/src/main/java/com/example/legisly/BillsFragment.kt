@@ -24,6 +24,11 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
     private val binding get() = _binding!!
 
     private var allBills: List<Bill> = emptyList()
+
+    // Bills sponsored by the user's district representatives.
+    // Kept separate from allBills so "All Bills" stays the same
+    // statewide list for every ZIP code.
+    private var localBills: List<Bill> = emptyList()
     private var selectedCategory: String = "All Bills"
     private var selectedStatus: String = "All Statuses"
     private var currentState: String = ""
@@ -180,7 +185,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             }
 
             "Local Bills" -> {
-                allBills.filter { it.isLocal }
+                localBills
             }
 
             else -> {
@@ -508,20 +513,20 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                     apiKey = BuildConfig.NY_API_KEY
                 )
 
-                val localBills = repository.getDistrictSponsoredBills(
+                val districtBills = repository.getDistrictSponsoredBills(
                     representatives,
                     BuildConfig.NY_API_KEY
                 )
 
-                if (localBills.isNotEmpty()) {
+                localBills = districtBills
 
-                    allBills = (allBills + localBills).distinctBy { it.number }
-                    showBillsByCategory(selectedCategory)
-                }
+                // Re-apply the filter in case the user already
+                // selected "Local Bills" while this was loading.
+                showBillsByCategory(selectedCategory)
 
                 Log.d(
                     "NY_LOCAL_DEBUG",
-                    "Added ${localBills.size} local bills from " +
+                    "Added ${districtBills.size} local bills from " +
                             "${representatives.size} representatives"
                 )
 
