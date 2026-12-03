@@ -26,6 +26,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
     private var allBills: List<Bill> = emptyList()
     private var selectedCategory: String = "All Bills"
     private var selectedStatus: String = "All Statuses"
+    private var currentState: String = ""
 
 
     private lateinit var billAdapter: BillAdapter
@@ -53,7 +54,12 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             popupMenu.menu.add("All Bills")
             popupMenu.menu.add("Senate Bills")
             popupMenu.menu.add("House / Assembly Bills")
-            popupMenu.menu.add("Local Bills")
+
+            // LegiScan (NJ) has no sponsor data, so the
+            // local bills filter is only shown for New York.
+            if (currentState == "NY") {
+                popupMenu.menu.add("Local Bills")
+            }
 
             popupMenu.setOnMenuItemClickListener { item ->
                 binding.billsCategoryMenu.text = "${item.title}  ⌄"
@@ -125,12 +131,14 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
 
                     "NY" -> {
                         Log.d("STATE_DEBUG", "Loading New York bills")
+                        currentState = "NY"
                         binding.sessionTitle.text = "New York"
-                        loadNyStatewideBills()
+                        loadNyStatewideBills(savedZip)
                     }
 
                     "NJ" -> {
                         Log.d("STATE_DEBUG", "Loading New Jersey bills")
+                        currentState = "NJ"
                         binding.sessionTitle.text = "New Jersey"
                         loadNewJerseyBills()
                     }
@@ -169,6 +177,10 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                 allBills.filter {
                     it.number.trim().startsWith("A", ignoreCase = true)
                 }
+            }
+
+            "Local Bills" -> {
+                allBills.filter { it.isLocal }
             }
 
             else -> {
@@ -444,7 +456,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
     }
 
     // Load New York statewide bills
-    private fun loadNyStatewideBills() {
+    private fun loadNyStatewideBills(savedZip: String) {
 
         viewLifecycleOwner.lifecycleScope.launch {
 
@@ -460,8 +472,6 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
 
                 allBills = bills
                 showBillsByCategory(selectedCategory)
-
-                binding.statusText.visibility = View.GONE
 
                 Log.d(
                     "NY_STATEWIDE_DEBUG",
@@ -480,43 +490,40 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             } finally {
                 binding.progressBar.visibility = View.GONE
             }
-        }
-    }
 
-    // Test district lookup - not currently used in the main bill-loading flow
-    private fun testDistrictLookup() {
-
-        viewLifecycleOwner.lifecycleScope.launch {
-
+            // Then try to add the local bills: bills sponsored by
+            // the user's district senator and assembly member.
+            // If anything fails here, the statewide list above
+            // is still shown, so this must not surface an error.
             try {
                 val repository = LocationRepository()
 
-                val district = repository.getLocationDistricts(
-                    "125 East 71st Street, Manhattan, New York 10021"
-                )
-
-                Log.d("DISTRICT_TEST", "Senate: ${district.senateDistrict}")
-                Log.d("DISTRICT_TEST", "Assembly: ${district.assemblyDistrict}")
+                val district = repository.getLocationDistricts(savedZip)
 
                 val representatives = repository.getRepresentatives(
                     district = district,
                     apiKey = BuildConfig.NY_API_KEY
                 )
 
-                val districtBills = repository.getDistrictSponsoredBills(
+                val localBills = repository.getDistrictSponsoredBills(
                     representatives,
                     BuildConfig.NY_API_KEY
                 )
 
+                if (localBills.isNotEmpty()) {
+
+                    allBills = (allBills + localBills).distinctBy { it.number }
+                    showBillsByCategory(selectedCategory)
+                }
+
                 Log.d(
-                    "NY_BILLS_DEBUG",
-                    "Total district sponsored bills: ${districtBills.size}"
+                    "NY_LOCAL_DEBUG",
+                    "Added ${localBills.size} local bills from " +
+                            "${representatives.size} representatives"
                 )
 
-                billAdapter.updateBills(districtBills)
-
             } catch (e: Exception) {
-                Log.e("DISTRICT_TEST", "District lookup failed", e)
+                Log.e("NY_LOCAL_DEBUG", "Failed to load local bills", e)
             }
         }
     }

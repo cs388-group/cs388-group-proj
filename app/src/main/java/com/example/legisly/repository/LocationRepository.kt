@@ -327,7 +327,11 @@ class LocationRepository {
                 lastActionDate = status?.get("actionDate")
                     ?.takeUnless { it.isJsonNull }
                     ?.asString
-                    ?: ""
+                    ?: "",
+
+                // Bills sponsored by the user's district
+                // representatives are the "local" bills.
+                isLocal = true
             )
         }
     }
