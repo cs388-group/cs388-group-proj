@@ -465,9 +465,12 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
             try {
                 binding.statusText.text = "Loading NY statewide bills..."
 
+                // 1000 is the API's max page size. A smaller limit
+                // makes "All Bills" a tiny slice of the session, so
+                // the Local Bills filter barely shrinks the list.
                 val bills = LocationRepository().getStatewideBills(
                     apiKey = BuildConfig.NY_API_KEY,
-                    limit = 20
+                    limit = 1000
                 )
 
                 allBills = bills
