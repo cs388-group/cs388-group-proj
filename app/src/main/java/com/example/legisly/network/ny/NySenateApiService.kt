@@ -14,6 +14,14 @@ interface NySenateApiService {
         @Query("offset") offset: Int = 1,
         @Query("sort") sort: String = "publishedDateTime:DESC"
     ): JsonObject
+
+    @GET("bills/{sessionYear}/{printNo}")
+    suspend fun getBillDetails(
+        @Path("sessionYear") sessionYear: Int,
+        @Path("printNo") printNo: String,
+        @Query("key") apiKey: String
+    ): JsonObject
+
     @GET("members/{sessionYear}/senate")
     suspend fun getSenateMembers(
         @Path("sessionYear") sessionYear: Int,
