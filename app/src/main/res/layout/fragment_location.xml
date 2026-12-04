@@ -108,6 +108,25 @@
             android:textColor="@color/navy"
             android:textSize="11sp" />
 
+        <!-- Auto-update toggle -->
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/autoUpdateSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Update my ZIP from my current location automatically"
+            android:textColor="@color/navy"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="When off, the ZIP code you type stays exactly as you saved it."
+            android:textColor="@color/navy"
+            android:textSize="11sp" />
+
         <!-- Move alerts toggle -->
         <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/alertsSwitch"
