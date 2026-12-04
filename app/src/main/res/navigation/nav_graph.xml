@@ -14,6 +14,14 @@
             android:id="@+id/action_welcome_to_location"
             app:destination="@id/locationFragment" />
 
+        <!-- Returning users jump straight to Home. Popping Welcome
+             off the stack means back from Home exits the app. -->
+        <action
+            android:id="@+id/action_welcome_to_home"
+            app:destination="@id/homeFragment"
+            app:popUpTo="@id/welcomeFragment"
+            app:popUpToInclusive="true" />
+
     </fragment>
 
     <!-- LOCATION -->

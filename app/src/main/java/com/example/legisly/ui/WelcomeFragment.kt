@@ -7,12 +7,15 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.legisly.R
+import com.example.legisly.data.UserPreferences
 import com.example.legisly.databinding.FragmentWelcomeBinding
 
 class WelcomeFragment : Fragment() {
 
     private var _binding: FragmentWelcomeBinding? = null
     private val binding get() = _binding!!
+
+    private lateinit var userPreferences: UserPreferences
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -24,13 +27,16 @@ class WelcomeFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        binding.getStartedButton.setOnClickListener {
-            findNavController().navigate(R.id.action_welcome_to_location)
+        userPreferences = UserPreferences(requireContext())
+
+        // Returning users skip the welcome flow entirely. They go
+        // straight to the home screen; back from there exits the app.
+        if (userPreferences.isOnboardingComplete()) {
+            findNavController().navigate(R.id.action_welcome_to_home)
+            return
         }
 
-        // Login and registration will be implemented after onboarding.
-        binding.loginButton.setOnClickListener { }
-        binding.signUpButton.setOnClickListener {
+        binding.getStartedButton.setOnClickListener {
             findNavController().navigate(R.id.action_welcome_to_location)
         }
     }
