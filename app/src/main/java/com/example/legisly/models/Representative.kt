@@ -7,5 +7,6 @@ data class Representative(
     val chamber: String,
     val districtCode: String,
     val email: String?,
-    val imageName: String?
+    val imageName: String?,
+    val imageUrl: String? = null
 )
