@@ -57,20 +57,12 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_home_to_bills)
         }
 
-        binding.houseRepresentativeCard.setOnClickListener {
-            Toast.makeText(
-                requireContext(),
-                "Representatives coming soon!",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
 
-        binding.senateRepresentativeCard.setOnClickListener {
-            Toast.makeText(
-                requireContext(),
-                "Senators coming soon!",
-                Toast.LENGTH_SHORT
-            ).show()
+
+
+
+        binding.representativesButtonCard.setOnClickListener {
+            findNavController().navigate(R.id.representativesFragment)
         }
     }
 

@@ -157,4 +157,10 @@
 
     </fragment>
 
+    <!-- REPRESENTATIVES -->
+    <fragment
+        android:id="@+id/representativesFragment"
+        android:name="com.example.legisly.ui.RepresentativesFragment"
+        android:label="Representatives" />
+
 </navigation>

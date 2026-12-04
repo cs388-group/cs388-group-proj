@@ -222,13 +222,14 @@
             android:textSize="13sp" />
 
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/houseRepresentativeCard"
+            android:id="@+id/representativesButtonCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="12dp"
-            app:cardElevation="1dp"
-            app:strokeColor="#DDDDDD"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/card_border"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -241,7 +242,7 @@
                 <ImageView
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:contentDescription="House of Representatives"
+                    android:contentDescription="Representatives &amp; Officials"
                     android:src="@drawable/ic_profile"
                     app:tint="@color/navy" />
 
@@ -255,7 +256,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="U.S. House"
+                        android:text="House, Senate &amp; District Officials"
                         android:textColor="@color/navy"
                         android:textStyle="bold"
                         android:textSize="15sp" />
@@ -263,7 +264,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Your congressional representative"
+                        android:text="View your representatives based on location"
                         android:textColor="@color/muted_text"
                         android:textSize="12sp" />
 
@@ -273,66 +274,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_arrow_left"
-                    android:contentDescription="View representative"
-                    app:tint="@color/navy" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/senateRepresentativeCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="1dp"
-            app:strokeColor="#DDDDDD"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp">
-
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:contentDescription="U.S. Senate"
-                    android:src="@drawable/ic_profile"
-                    app:tint="@color/navy" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="U.S. Senate"
-                        android:textColor="@color/navy"
-                        android:textStyle="bold"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Your two state senators"
-                        android:textColor="@color/muted_text"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_arrow_left"
-                    android:contentDescription="View senators"
+                    android:contentDescription="View representatives"
                     app:tint="@color/navy" />
 
             </LinearLayout>

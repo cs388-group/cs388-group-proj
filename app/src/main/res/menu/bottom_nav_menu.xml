@@ -18,8 +18,8 @@
         android:title="location" />
 
     <item
-        android:id="@+id/nav_profile"
+        android:id="@+id/representativesFragment"
         android:icon="@drawable/ic_profile"
-        android:title="Profile" />
+        android:title="Representatives" />
 
 </menu>
