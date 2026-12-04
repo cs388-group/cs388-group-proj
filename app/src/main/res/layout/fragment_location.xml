@@ -108,6 +108,25 @@
             android:textColor="@color/muted_text"
             android:textSize="11sp" />
 
+        <!-- Move alerts toggle -->
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/alertsSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Notify me when I move to a new area"
+            android:textColor="@color/navy"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Checks your location once in a while, even when the app is closed. Your saved ZIP will follow where you actually are."
+            android:textColor="@color/muted_text"
+            android:textSize="11sp" />
+
         <!-- Save / Continue -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/continueButton"
