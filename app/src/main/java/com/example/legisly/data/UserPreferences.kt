@@ -42,4 +42,10 @@ class UserPreferences(context: Context) {
     fun getRegionName(): String {
         return preferences.getString("region_name", "") ?: ""
     }
+
+    // A user who has picked a ZIP and at least one interest
+    // has already finished onboarding.
+    fun isOnboardingComplete(): Boolean {
+        return getZipCode().isNotBlank() && getInterests().isNotEmpty()
+    }
 }
