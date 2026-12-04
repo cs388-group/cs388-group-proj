@@ -49,15 +49,6 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupListeners() {
-        binding.changeLocationButton.setOnClickListener {
-
-            val bundle = Bundle().apply {
-                putBoolean("isEditMode", true)
-            }
-
-            findNavController().navigate(R.id.action_completion_to_home)
-        }
-
         binding.viewAllBillsButton.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_bills)
         }
@@ -65,16 +56,6 @@ class HomeFragment : Fragment() {
         binding.recentBillCard.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_bills)
         }
-
-        binding.adjustPreferencesButton.setOnClickListener {
-            Toast.makeText(
-                requireContext(),
-                "Preference settings coming soon!",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-
-
 
         binding.houseRepresentativeCard.setOnClickListener {
             Toast.makeText(
