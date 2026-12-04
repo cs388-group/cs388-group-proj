@@ -14,9 +14,12 @@
 
         <!-- Header -->
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="12dp"
+            android:fontFamily="@font/abril_fatface"
+            android:gravity="center"
             android:text="Your Representatives"
             android:textColor="@color/navy"
             android:textSize="24sp"
@@ -24,11 +27,13 @@
 
         <TextView
             android:id="@+id/representativesSubtitle"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="4dp"
+            android:gravity="center"
             android:text="Federal &amp; state officials for your location"
-            android:textColor="@color/muted_text"
+            android:textColor="@color/navy"
             android:textSize="13sp" />
 
         <!-- ProgressBar / Status -->
@@ -74,6 +79,7 @@
                 android:id="@+id/senateContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@color/light_blue"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -82,7 +88,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Loading U.S. Senators..."
-                    android:textColor="@color/muted_text"
+                    android:textColor="@color/navy"
                     android:textSize="14sp" />
 
             </LinearLayout>
@@ -112,6 +118,7 @@
                 android:id="@+id/houseContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@color/light_blue"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -120,7 +127,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Loading U.S. House Representative..."
-                    android:textColor="@color/muted_text"
+                    android:textColor="@color/navy"
                     android:textSize="14sp" />
 
             </LinearLayout>

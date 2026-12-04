@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="SETUP 1 OF 2"
-            android:textColor="@color/muted_text"
+            android:textColor="@color/black"
             android:textSize="11sp"
             android:textStyle="bold"
             android:letterSpacing="0.08" />
@@ -61,7 +61,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
             android:text="ZIP CODE"
-            android:textColor="@color/body_text"
+            android:textColor="@color/black"
             android:textStyle="bold"
             android:textSize="11sp" />
 
@@ -105,7 +105,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="GPS is optional. Your ZIP code helps identify your legislative district."
-            android:textColor="@color/muted_text"
+            android:textColor="@color/navy"
             android:textSize="11sp" />
 
         <!-- Move alerts toggle -->
@@ -124,7 +124,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Checks your location once in a while, even when the app is closed. Your saved ZIP will follow where you actually are."
-            android:textColor="@color/muted_text"
+            android:textColor="@color/navy"
             android:textSize="11sp" />
 
         <!-- Save / Continue -->

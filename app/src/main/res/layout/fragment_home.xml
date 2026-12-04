@@ -15,22 +15,32 @@
         android:paddingTop="48dp"
         android:paddingBottom="20dp">
 
+
         <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="horizontal">
 
+
+            <ImageView
+                android:id="@+id/bill1"
+                android:layout_width="60dp"
+                android:layout_height="58dp"
+                app:srcCompat="@drawable/outline_book" />
+
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:gravity="center_horizontal"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/abril_fatface"
+                    android:gravity="center_horizontal"
                     android:text="LEGISLY"
                     android:textColor="@color/navy"
                     android:textSize="27sp"
@@ -39,11 +49,19 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="casual"
+                    android:gravity="center_horizontal"
+                    android:letterSpacing="0.08"
                     android:text="YOUR COMMUNITY. YOUR VOICE."
-                    android:textColor="@color/muted_text"
-                    android:textSize="10sp"
-                    android:letterSpacing="0.08" />
+                    android:textColor="@color/black"
+                    android:textSize="10sp" />
             </LinearLayout>
+
+            <ImageView
+                android:id="@+id/bill2"
+                android:layout_width="60dp"
+                android:layout_height="58dp"
+                app:srcCompat="@drawable/outline_book" />
 
         </LinearLayout>
 
@@ -52,7 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="horizontal">
 
             <TextView
@@ -63,30 +81,35 @@
 
             <TextView
                 android:id="@+id/homeLocationText"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:layout_weight="1"
+                android:gravity="center"
                 android:text="Your location"
-                android:textColor="@color/body_text"
+                android:textColor="@color/black"
                 android:textSize="13sp" />
 
         </LinearLayout>
 
         <!-- Welcome -->
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="30dp"
-            android:text="Welcome to Legisly."
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:text="Welcome to Legisly!"
             android:textColor="@color/navy"
             android:textSize="27sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="6dp"
+            android:gravity="center"
             android:text="Stay informed about the decisions shaping your community."
             android:textColor="@color/body_text"
             android:textSize="14sp" />
@@ -96,14 +119,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="26dp"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Your interests"
+                android:gravity="center"
+                android:text="Your interests:"
                 android:textColor="@color/navy"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -112,11 +135,13 @@
 
         <TextView
             android:id="@+id/homeInterestsText"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="10dp"
+            android:gravity="center"
             android:text="Education  •  Healthcare  •  Housing"
-            android:textColor="@color/body_text"
+            android:textColor="@color/black"
             android:textSize="13sp" />
 
         <!-- Recent Bills -->
@@ -152,10 +177,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/light_blue"
             app:cardCornerRadius="12dp"
             app:cardElevation="1dp"
             app:strokeColor="#DDDDDD"
-            app:strokeWidth="1dp">
+            app:strokeWidth="5dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -205,18 +231,22 @@
 
         <!-- Representatives -->
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="30dp"
+            android:gravity="center"
             android:text="Your representatives"
             android:textColor="@color/navy"
             android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="5dp"
+            android:gravity="center"
             android:text="Learn about the officials representing your community."
             android:textColor="@color/body_text"
             android:textSize="13sp" />
@@ -226,11 +256,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/white"
+            app:cardBackgroundColor="@color/light_blue"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/card_border"
-            app:strokeWidth="1dp">
+            app:strokeWidth="5dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -282,15 +312,6 @@
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Future feature -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="20dp"
-            android:text="More ways to stay informed are coming soon."
-            android:textColor="@color/muted_text"
-            android:textSize="12sp"
-            android:gravity="center" />
 
     </LinearLayout>
 

@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    app:cardBackgroundColor="@color/white"
+    app:cardBackgroundColor="@color/light_blue"
     app:cardCornerRadius="9dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/card_border"
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="Schools, colleges and student policy"
-                android:textColor="@color/body_text"
+                android:textColor="@color/navy"
                 android:textSize="11sp" />
         </LinearLayout>
         <TextView

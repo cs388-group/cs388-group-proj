@@ -25,7 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="SETUP 2 OF 2"
-            android:textColor="@color/muted_text"
+            android:textColor="@color/black"
             android:textSize="10sp"
             android:letterSpacing="0.08" />
     </LinearLayout>
@@ -42,7 +42,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Select topics to personalize your New Jersey bill feed."
-        android:textColor="@color/muted_text"
+        android:textColor="@color/navy"
         android:textSize="13sp" />
 
 
@@ -52,7 +52,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
         android:text="Select the topics you care about"
-        android:textColor="@color/muted_text"
+        android:textColor="@color/navy"
         android:textSize="11sp" />
 
     <androidx.recyclerview.widget.RecyclerView
