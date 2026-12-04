@@ -46,6 +46,19 @@ class HomeFragment : Fragment() {
             } else {
                 "Set your location"
             }
+
+        val interests = userPreferences.getInterests().toList()
+        binding.homeInterestsText.text = if (interests.isNotEmpty()) {
+            if (interests.size <= 3) {
+                interests.joinToString(", ")
+            } else {
+                val firstThree = interests.take(3).joinToString(", ")
+                val remaining = interests.size - 3
+                "$firstThree, and $remaining more"
+            }
+        } else {
+            "No interests selected"
+        }
     }
 
     private fun setupListeners() {
