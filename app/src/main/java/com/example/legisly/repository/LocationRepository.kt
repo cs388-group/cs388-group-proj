@@ -208,7 +208,7 @@ class LocationRepository {
             chamber = chamber,
             districtCode = member.get("districtCode").asString,
             email = person?.get("email")?.takeUnless { it.isJsonNull }?.asString,
-            imageName = member.get("imgName")
+            imageName = person?.get("imgName")
                 ?.takeUnless { it.isJsonNull }
                 ?.asString
         )
@@ -217,6 +217,7 @@ class LocationRepository {
     suspend fun getRepresentatives(
         district: District,
         apiKey: String
+
     ): List<Representative> {
 
         val sessionYear = 2025
@@ -230,6 +231,10 @@ class LocationRepository {
             sessionYear = sessionYear,
             apiKey = apiKey
         )
+        Log.d("NY_MEMBER_DEBUG", "Senate response: $senateResponse")
+        Log.d("NY_MEMBER_DEBUG", "Assembly response: $assemblyResponse")
+        Log.d("NY_MEMBER_DEBUG", "Looking for Senate district: ${district.senateDistrict}")
+        Log.d("NY_MEMBER_DEBUG", "Looking for Assembly district: ${district.assemblyDistrict}")
 
         val representatives = mutableListOf<Representative>()
 
@@ -272,8 +277,13 @@ class LocationRepository {
             "Retrieved ${representatives.size} representatives"
         )
 
-        return representatives
-    }
+        Log.d(
+            "NY_MEMBER_DEBUG",
+            "Final representatives: $representatives"
+        )
+
+        return representatives}
+
 
     private fun getDistrictNumber(
         geographies: JsonObject,

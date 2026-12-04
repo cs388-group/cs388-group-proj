@@ -28,6 +28,11 @@ android {
 
         buildConfigField(
             "String",
+            "CONGRESS_API_KEY",
+            "\"${localProperties.getProperty("CONGRESS_API_KEY", "").trim().removeSurrounding("\"")}\""
+        )
+        buildConfigField(
+            "String",
             "NY_API_KEY",
             "\"$nyKey\""
         )
@@ -64,4 +69,6 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("androidx.work:work-runtime-ktx:2.10.1")
+    implementation("io.coil-kt:coil:2.7.0")
+
 }

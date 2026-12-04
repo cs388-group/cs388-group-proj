@@ -5,6 +5,7 @@ import com.example.legisly.network.congress.CongressApiService
 import com.example.legisly.network.legiscan.LegiScanApiService
 import com.example.legisly.network.ny.NySenateApiService
 import com.example.legisly.network.ny.CensusApiService
+import com.example.legisly.network.congressGov.CongressGovApiService
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -39,6 +40,10 @@ object ApiClient {
         createRetrofit(
             "https://whoismyrepresentative.com/"
         ).create(CongressApiService::class.java)
+
+    val congressGovApi: CongressGovApiService =
+        createRetrofit("https://api.congress.gov/v3/")
+            .create(CongressGovApiService::class.java)
 
     val legiscanApi: LegiScanApiService =
         createRetrofit(
