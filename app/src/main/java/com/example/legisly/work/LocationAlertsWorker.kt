@@ -48,6 +48,62 @@ class LocationAlertsWorker(
 
         private const val CHANNEL_ID = "location_alerts"
         private const val NOTIFICATION_ID = 2001
+
+        // Posts the "New area detected" notification. Lives in the
+        // companion object so other parts of the app (like
+        // HomeFragment) can post the same notification.
+        fun postNotification(context: Context, zipCode: String) {
+            createNotificationChannel(context)
+
+            // Starting the activity fresh makes the app show Home with
+            // the newly saved ZIP, because Home reads the ZIP when it is
+            // created.
+            val openAppIntent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+
+            val openAppPendingIntent = PendingIntent.getActivity(
+                context,
+                0,
+                openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_location)
+                .setContentTitle("New area detected: ZIP $zipCode")
+                .setContentText("Tap to see the representatives and bills for where you are now.")
+                .setContentIntent(openAppPendingIntent)
+                .setAutoCancel(true)
+                .build()
+
+            val notificationManager = context.getSystemService(
+                Context.NOTIFICATION_SERVICE
+            ) as NotificationManager
+
+            try {
+                notificationManager.notify(NOTIFICATION_ID, notification)
+            } catch (e: SecurityException) {
+                Log.d("ZIP_DEBUG", "Could not post notification.", e)
+            }
+        }
+
+        // A channel can be created any time before posting, so this
+        // runs lazily on the first notification instead of at app start.
+        private fun createNotificationChannel(context: Context) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Location alerts",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            channel.description = "Alerts you when you are in a new ZIP code."
+
+            val notificationManager = context.getSystemService(
+                Context.NOTIFICATION_SERVICE
+            ) as NotificationManager
+
+            notificationManager.createNotificationChannel(channel)
+        }
     }
 
     override suspend fun doWork(): Result {
@@ -86,7 +142,7 @@ class LocationAlertsWorker(
         preferences.saveRegionName(preferences.regionNameFor(zipCode))
         preferences.saveLastAlertedZip(zipCode)
 
-        postNotification(zipCode)
+        postNotification(applicationContext, zipCode)
 
         return Result.success()
     }
@@ -160,58 +216,5 @@ class LocationAlertsWorker(
             Log.d("ZIP_DEBUG", "Skipping alert check: geocoding failed.", e)
             null
         }
-    }
-
-    private fun postNotification(zipCode: String) {
-        createNotificationChannel()
-
-        // Starting the activity fresh makes the app show Home with
-        // the newly saved ZIP, because Home reads the ZIP when it is
-        // created.
-        val openAppIntent = Intent(applicationContext, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-
-        val openAppPendingIntent = PendingIntent.getActivity(
-            applicationContext,
-            0,
-            openAppIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_location)
-            .setContentTitle("New area detected: ZIP $zipCode")
-            .setContentText("Tap to see the representatives and bills for where you are now.")
-            .setContentIntent(openAppPendingIntent)
-            .setAutoCancel(true)
-            .build()
-
-        val notificationManager = applicationContext.getSystemService(
-            Context.NOTIFICATION_SERVICE
-        ) as NotificationManager
-
-        try {
-            notificationManager.notify(NOTIFICATION_ID, notification)
-        } catch (e: SecurityException) {
-            Log.d("ZIP_DEBUG", "Could not post notification.", e)
-        }
-    }
-
-    // A channel can be created any time before posting, so this
-    // runs lazily on the first notification instead of at app start.
-    private fun createNotificationChannel() {
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "Location alerts",
-            NotificationManager.IMPORTANCE_DEFAULT
-        )
-        channel.description = "Alerts you when you are in a new ZIP code."
-
-        val notificationManager = applicationContext.getSystemService(
-            Context.NOTIFICATION_SERVICE
-        ) as NotificationManager
-
-        notificationManager.createNotificationChannel(channel)
     }
 }
