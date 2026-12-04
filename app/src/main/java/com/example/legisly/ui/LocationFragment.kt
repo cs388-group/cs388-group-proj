@@ -128,6 +128,8 @@ class LocationFragment : Fragment() {
 
         binding.alertsSwitch.isChecked = userPreferences.isAlertsEnabled()
 
+        binding.autoUpdateSwitch.isChecked = userPreferences.isAutoUpdateEnabled()
+
         if (isEditMode) {
             binding.stepLabel.text = "LOCATION SETTINGS"
             binding.locationTitle.text = "Change your location."
@@ -162,6 +164,10 @@ class LocationFragment : Fragment() {
             } else {
                 disableAlerts()
             }
+        }
+
+        binding.autoUpdateSwitch.setOnCheckedChangeListener { _, checked ->
+            userPreferences.saveAutoUpdateEnabled(checked)
         }
     }
 

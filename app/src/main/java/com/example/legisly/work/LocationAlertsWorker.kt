@@ -113,6 +113,13 @@ class LocationAlertsWorker(
             return Result.success()
         }
 
+        // A pinned ZIP is never overwritten in the background
+        // either, so the worker has nothing to watch while the
+        // user has auto-update turned off.
+        if (!preferences.isAutoUpdateEnabled()) {
+            return Result.success()
+        }
+
         val location = getCurrentLocation()
 
         if (location == null) {

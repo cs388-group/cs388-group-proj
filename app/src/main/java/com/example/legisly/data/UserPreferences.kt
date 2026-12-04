@@ -64,6 +64,18 @@ class UserPreferences(context: Context) {
         return preferences.getBoolean("location_alerts_enabled", false)
     }
 
+    // Whether the saved ZIP should follow the phone's GPS location.
+    // When off, a ZIP the user typed stays exactly as saved.
+    fun saveAutoUpdateEnabled(enabled: Boolean) {
+        preferences.edit()
+            .putBoolean("auto_update_enabled", enabled)
+            .apply()
+    }
+
+    fun isAutoUpdateEnabled(): Boolean {
+        return preferences.getBoolean("auto_update_enabled", true)
+    }
+
     // The ZIP we last alerted about. A location fix matching this
     // ZIP is not a change, so we stay quiet.
     fun saveLastAlertedZip(zipCode: String) {

@@ -88,8 +88,13 @@ class HomeFragment : Fragment() {
     // If the phone is in a different ZIP than the saved one, update
     // the saved ZIP. Home never asks for permission here; onboarding
     // already handled that, so a missing permission just means we
-    // keep the saved ZIP.
+    // keep the saved ZIP. If the user turned auto-update off, their
+    // typed ZIP is theirs and we leave it alone.
     private fun refreshLocationFromGps() {
+        if (!userPreferences.isAutoUpdateEnabled()) {
+            return
+        }
+
         val fineGranted = ContextCompat.checkSelfPermission(
             requireContext(),
             Manifest.permission.ACCESS_FINE_LOCATION
