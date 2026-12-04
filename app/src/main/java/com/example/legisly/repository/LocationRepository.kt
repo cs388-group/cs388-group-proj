@@ -328,7 +328,14 @@ class LocationRepository {
 
                 lastActionDate = status
                     ?.get("actionDate")
-                    ?.asString.orEmpty()
+                    ?.asString.orEmpty(),
+
+                // NY has no status that matches the LegiScan
+                // codes, so leave it empty. The adapter hides
+                // the status chip when it is empty.
+                status = "",
+
+                source = "NY"
             )
         }
     }
@@ -379,7 +386,11 @@ class LocationRepository {
 
                 // Bills sponsored by the user's district
                 // representatives are the "local" bills.
-                isLocal = true
+                isLocal = true,
+
+                status = "",
+
+                source = "NY"
             )
         }
     }

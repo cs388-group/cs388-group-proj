@@ -108,6 +108,7 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                 putString("description", bill.description)
                 putString("lastAction", bill.lastAction)
                 putString("lastActionDate", bill.lastActionDate)
+                putString("source", bill.source)
             }
 
             findNavController().navigate(
@@ -138,6 +139,12 @@ class BillsFragment : Fragment(R.layout.fragment_bills) {
                         Log.d("STATE_DEBUG", "Loading New York bills")
                         currentState = "NY"
                         binding.sessionTitle.text = "New York"
+
+                        // NY bills have no matching status data, so
+                        // the status filter would always return
+                        // nothing. Hide it for NY.
+                        binding.billsStatusMenu.visibility = View.GONE
+
                         loadNyStatewideBills(savedZip)
                     }
 

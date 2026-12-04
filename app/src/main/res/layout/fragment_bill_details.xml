@@ -46,15 +46,28 @@
             android:textSize="24sp"
             android:textStyle="bold" />
 
-        <!-- Status -->
+        <!-- Status (hidden until a real status is available) -->
         <TextView
             android:id="@+id/billDetailsStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Current Status"
+            android:text=""
             android:textColor="@color/navy"
             android:textSize="16sp" />
+
+        <!-- Link to the bill's page on the official state site -->
+        <TextView
+            android:id="@+id/billDetailsLink"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:text="Read the full text  ›"
+            android:textColor="@color/navy"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <!-- Description Header -->
         <TextView
