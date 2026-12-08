@@ -14,3 +14,9 @@ captures/
 .DS_Store
 
 *S.md
+
+docs/
+
+*guide.html
+
+local.properties
