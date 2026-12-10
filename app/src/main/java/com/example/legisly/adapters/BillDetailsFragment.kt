@@ -58,7 +58,7 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
             args?.getString("lastActionDate")
                 ?.ifBlank { "Date unavailable." }
                 ?: "Date unavailable."
-
+//chooses what api is called
         if (billId <= 0 && source != "NY") {
             binding.billDetailsAdditionalInfo.text =
                 "A valid bill ID was not provided."
@@ -227,7 +227,7 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
             } else {
                 description
             }
-
+//If there is no useful status, it hides the status view.
         val status = getStatusText(string("status"))
         val statusDate = string("status_date")
 
@@ -251,7 +251,7 @@ class BillDetailsFragment : Fragment(R.layout.fragment_bill_details) {
             ?.lastOrNull()
             ?.takeIf { it.isJsonObject }
             ?.asJsonObject
-
+//It extracts the action description and date.
         if (latestAction != null) {
             val actionText = latestAction.get("action")
                 ?.takeIf { !it.isJsonNull }
