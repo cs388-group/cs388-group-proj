@@ -2,133 +2,218 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:background="@color/screen_background"
+    android:fillViewport="true"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@color/screen_background"
-        android:padding="20dp">
-        <!-- headerr -->
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="32dp">
+
+        <!-- Back navigation -->
         <TextView
             android:id="@+id/billDetailsBackButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
             android:gravity="center_vertical"
-            android:text="‹  Back"
+            android:text="‹   Back to Bills"
             android:textColor="@color/navy"
-            android:textSize="18sp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:paddingStart="8dp"
+            android:paddingEnd="16dp"
             android:clickable="true"
             android:focusable="true"
-            android:background="?attr/selectableItemBackground" />
+            android:background="?attr/selectableItemBackgroundBorderless" />
 
-        <!-- Bill Number -->
-        <TextView
-            android:id="@+id/billDetailsNumber"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Bill Number"
-            android:textColor="@color/navy"
-            android:textStyle="bold"
-            android:textSize="16sp" />
-
-        <!-- Bill Title -->
-        <TextView
-            android:id="@+id/billDetailsTitle"
+        <!-- Main bill overview card -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Bill Title"
-            android:textColor="@color/navy"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:padding="22dp"
+            android:background="@drawable/bg_bill_card"
+            android:elevation="2dp">
 
-        <!-- Status (hidden until a real status is available) -->
-        <TextView
-            android:id="@+id/billDetailsStatus"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="LEGISLATION DETAILS"
+                android:textColor="#A77A22"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12" />
+
+            <TextView
+                android:id="@+id/billDetailsNumber"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Bill Number"
+                android:textColor="@color/navy"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/billDetailsTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Bill Title"
+                android:textColor="@color/navy"
+                android:textSize="25sp"
+                android:textStyle="bold"
+                android:lineSpacingExtra="3dp" />
+
+            <!-- Bill status -->
+            <TextView
+                android:id="@+id/billDetailsStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:text="Current Status"
+                android:textColor="#71500F"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_bill_status" />
+
+            <!-- Official bill link -->
+            <TextView
+                android:id="@+id/billDetailsLink"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="18dp"
+                android:gravity="center"
+                android:text="Read the Full Bill  ↗"
+                android:textColor="@color/navy"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_bill_link"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!-- About this bill -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text=""
-            android:textColor="@color/navy"
-            android:textSize="16sp" />
+            android:layout_marginTop="18dp"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:background="@drawable/bg_bill_card"
+            android:elevation="1dp">
 
-        <!-- Link to the bill's page on the official state site -->
-        <TextView
-            android:id="@+id/billDetailsLink"
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="About This Bill"
+                android:textColor="@color/navy"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/billDetailsDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Bill description"
+                android:textColor="#50596A"
+                android:textSize="15sp"
+                android:lineSpacingExtra="5dp" />
+
+        </LinearLayout>
+
+        <!-- Latest legislative action -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="4dp"
-            android:gravity="center_vertical"
-            android:text="Read the full text  ›"
-            android:textColor="@color/navy"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:background="@drawable/bg_bill_card"
+            android:elevation="1dp">
 
-        <!-- Description Header -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Latest Legislative Action"
+                android:textColor="@color/navy"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/billDetailsLastAction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Latest action"
+                android:textColor="#343E50"
+                android:textSize="15sp"
+                android:lineSpacingExtra="4dp" />
+
+            <TextView
+                android:id="@+id/billDetailsActionDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Action date"
+                android:textColor="#8A713F"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Additional information and voting records -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:background="@drawable/bg_bill_card"
+            android:elevation="1dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="More Bill Information"
+                android:textColor="@color/navy"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/billDetailsAdditionalInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Additional bill information will appear here."
+                android:textColor="#50596A"
+                android:textSize="14sp"
+                android:lineSpacingExtra="5dp" />
+
+        </LinearLayout>
+
+        <!-- Footer -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="About This Bill"
-            android:textColor="@color/navy"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <!-- Description -->
-        <TextView
-            android:id="@+id/billDetailsDescription"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/navy"
-            android:text="Bill description"
-            android:textSize="16sp"
-            android:lineSpacingExtra="4dp" />
-
-        <!-- Latest Action Header -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Latest Legislative Action"
-            android:textColor="@color/navy"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <!-- Latest Action -->
-        <TextView
-            android:id="@+id/billDetailsLastAction"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/navy"
-            android:text="Latest action"
-            android:textSize="16sp" />
-
-        <!-- Action Date -->
-        <TextView
-            android:id="@+id/billDetailsActionDate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/navy"
-            android:text="Action date"
-            android:textSize="16sp" />
-
-        <!-- Future Sections -->
-        <TextView
-            android:id="@+id/billDetailsAdditionalInfo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/navy"
-            android:layout_marginTop="28dp"
-            android:text="Additional bill information will be available here."
-            android:textSize="14sp" />
+            android:layout_marginTop="22dp"
+            android:gravity="center"
+            android:text="Legisly  •  Stay informed. Stay involved."
+            android:textColor="#8A8F99"
+            android:textSize="12sp" />
 
     </LinearLayout>
 
